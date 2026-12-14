@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>நம்ம வேலை (Namma Velai) - Tamil Nadu Local Jobs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 100%); opacity: 0.7; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-800 antialiased">
+
+  <!-- Mobile App Shell -->
+  <div id="app-shell" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col pb-20">
+
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white px-4 pt-3 pb-3 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/25 shrink-0">
+            <i data-lucide="briefcase" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="truncate">
+            <h1 class="text-base font-extrabold leading-tight tracking-tight" data-i18n="appName">நம்ம வேலை</h1>
+            <p class="text-[10px] text-emerald-100 font-medium truncate" data-i18n="appTagline">தமிழ்நாடு உள்ளூர் வேலை வாய்ப்புகள்</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Language Toggle -->
+          <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1 transition">
+            <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+            <span id="lang-label">English</span>
+          </button>
+
+          <!-- Discreet Owner / Admin Access Button -->
+          <button onclick="openAdminAccess()" id="header-admin-btn" title="Owner / Admin Control" class="relative p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-white"></i>
+            <span id="pending-badge-dot" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-900 text-[9px] font-extrabold flex items-center justify-center shadow">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== BROADCAST ANNOUNCEMENT BANNER ==================== -->
+    <div id="broadcast-banner" class="hidden bg-amber-50 border-b border-amber-200 px-3.5 py-2.5 flex items-start gap-2.5">
+      <div class="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+        <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+      </div>
+      <p id="broadcast-text" class="text-xs font-bold text-amber-950 leading-relaxed flex-1"></p>
+    </div>
+
+    <!-- ==================== TAB 1: JOBS (வேலைகள்) ==================== -->
+    <main id="tab-jobs" class="flex-1 flex flex-col">
+      <!-- Search & Location Bar -->
+      <div class="bg-white border-b border-slate-200/80 px-3.5 py-3 space-y-2.5 sticky top-[60px] z-20 shadow-xs">
+        <div class="flex items-center gap-2">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="search-input"
+              oninput="renderJobs()"
+              placeholder="வேலை, கடை, ஊர் தேடுங்கள்..."
+              data-i18n-placeholder="searchPlaceholder"
+              class="w-full pl-9 pr-3 py-2 text-xs font-medium bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+            />
+          </div>
+          <!-- District / Taluk Picker Trigger -->
+          <button onclick="openLocationModal()" class="max-w-[46%] px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5 hover:bg-emerald-100 transition shrink-0">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+            <span id="selected-location-label" class="truncate">தமிழ்நாடு முழுவதும்</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+          </button>
+        </div>
+
+        <!-- 3 Main Categories + All -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="selectCategory('all')" id="cat-all" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-xs transition" data-i18n="catAll">அனைத்தும்</button>
+          <button onclick="selectCategory('local')" id="cat-local" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-i18n="catLocal">முழு நேரம்</button>
+          <button onclick="selectCategory('parttime')" id="cat-parttime" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-i18n="catPartTime">பகுதி நேரம்</button>
+          <button onclick="selectCategory('women')" id="cat-women" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition" data-i18n="catWomen">பெண்களுக்கான வேலை வாய்ப்பு</button>
+        </div>
+
+        <!-- Quick Safety & Preference Filters -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button onclick="toggleQuickFilter('verified')" id="qf-verified" class="qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 flex items-center gap-1 transition">
+            <i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span data-i18n="filterVerified">Verified மட்டும்</span>
+          </button>
+          <button onclick="toggleQuickFilter('dayShift')" id="qf-dayShift" class="qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 flex items-center gap-1 transition">
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span data-i18n="filterDayShift">பகல் ஷிப்ட்</span>
+          </button>
+          <button onclick="toggleQuickFilter('busNear')" id="qf-busNear" class="qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 flex items-center gap-1 transition">
+            <i data-lucide="bus" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span data-i18n="filterBusNear">பஸ் ஸ்டாப் அருகில்</span>
+          </button>
+          <button onclick="toggleQuickFilter('wfh')" id="qf-wfh" class="qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 flex items-center gap-1 transition">
+            <i data-lucide="home" class="w-3.5 h-3.5 text-purple-600"></i>
+            <span data-i18n="filterWfh">வீட்டிலிருந்து</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Count & Reset -->
+      <div class="px-4 pt-3 pb-1.5 flex items-center justify-between">
+        <p id="jobs-count" class="text-xs font-bold text-slate-600">0 வேலைகள் உள்ளன</p>
+        <button onclick="resetFilters()" id="reset-filters-btn" class="hidden text-xs font-bold text-emerald-700 hover:underline" data-i18n="resetFilters">வடிகட்டலை நீக்கு</button>
+      </div>
+
+      <!-- Jobs Feed -->
+      <div id="jobs-list" class="px-3.5 pb-6 space-y-3"></div>
+    </main>
+
+    <!-- ==================== TAB 2: POST JOB (ஆள் தேவை) ==================== -->
+    <section id="tab-post" class="hidden flex-1 p-4 space-y-4">
+      <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md">
+        <h2 class="text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span data-i18n="postJobTitle">புதிய வேலை பதிவிடுங்கள்</span>
+        </h2>
+        <p class="text-xs text-emerald-100 mt-1" data-i18n="postJobSub">உங்கள் கடை, ஆபீஸ் அல்லது நிறுவனத்திற்குத் தகுதியான ஆட்களை 2 நிமிடங்களில் தேடுங்கள்.</p>
+      </div>
+
+      <!-- Notice when Public Posting is Disabled by Admin -->
+      <div id="public-posting-disabled-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-5 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-rose-900" data-i18n="postingPausedTitle">பொது வேலைப் பதிவு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது</h3>
+        <p class="text-xs text-rose-700 leading-relaxed" data-i18n="postingPausedDesc">தற்போது அட்மின் மட்டுமே புதிய வேலைகளைப் பதிவிட முடியும். உங்கள் வேலையைப் பதிவிட அட்மின் வாட்ஸ்அப்பில் தொடர்பு கொள்ளவும்.</p>
+        <button onclick="contactAdminSupport()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span data-i18n="contactAdminWhatsApp">அட்மின் வாட்ஸ்அப் தொடர்பு</span>
+        </button>
+      </div>
+
+      <!-- Approval Notice Banner -->
+      <div id="approval-notice-banner" class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-900">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+        <p data-i18n="approvalNotice">பாதுகாப்புக் காரணங்களுக்காக, நீங்கள் பதிவிடும் வேலை அட்மின் சரிபார்த்த பிறகே (Admin Approval) அனைவருக்கும் தெரியும்.</p>
+      </div>
+
+      <!-- Post Job Form -->
+      <form id="post-job-form" onsubmit="handlePostJob(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3.5 shadow-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblJobTitle">வேலை பெயர் *</label>
+          <input type="text" id="pj-title" required placeholder="உதா: சேல்ஸ் & பில்லிங் / டிரைவர்" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblCompany">கடை / நிறுவனத்தின் பெயர் *</label>
+          <input type="text" id="pj-company" required placeholder="உதா: ஸ்ரீ குமரன் டெக்ஸ்டைல்ஸ்" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblCategory">வேலை வகை *</label>
+          <select id="pj-category" required class="w-full px-3 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+            <option value="local" data-i18n="catLocal">முழு நேரம்</option>
+            <option value="parttime" data-i18n="catPartTime">பகுதி நேரம்</option>
+            <option value="women" data-i18n="catWomen">பெண்களுக்கான வேலை வாய்ப்பு</option>
+          </select>
+        </div>
+
+        <!-- District & Taluk -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblDistrict">மாவட்டம் *</label>
+            <select id="pj-district" required onchange="populateTalukDropdown('pj-district', 'pj-taluk')" class="w-full px-2.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblTaluk">தாலுகா (வட்டம்) *</label>
+            <select id="pj-taluk" required class="w-full px-2.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblArea">ஏரியா / ஊர் *</label>
+          <input type="text" id="pj-area" required placeholder="உதா: பஸ் ஸ்டாண்ட் அருகில்" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblSalary">சம்பளம் (₹) *</label>
+            <input type="text" id="pj-salary" required placeholder="12,000 - 15,000" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblSalaryType">சம்பள முறை</label>
+            <select id="pj-salary-type" class="w-full px-2.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+              <option value="month">மாத சம்பளம் (/Month)</option>
+              <option value="day">தினக்கூலி (/Day)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblTiming">வேலை நேரம் *</label>
+            <input type="text" id="pj-timing" required placeholder="9:30 AM - 6:30 PM" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblPhone">தொடர்பு எண் *</label>
+            <input type="tel" id="pj-phone" required maxlength="10" placeholder="9876543210" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblDesc">வேலை விவரம்</label>
+          <textarea id="pj-desc" rows="2" placeholder="கல்வித் தகுதி, உணவு / பஸ் வசதி போன்ற விவரங்கள்..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></textarea>
+        </div>
+
+        <!-- Safety Checkboxes -->
+        <div class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="pj-women-safe" class="w-4 h-4 rounded text-pink-600 focus:ring-pink-500">
+            <span class="text-xs font-semibold text-slate-800" data-i18n="chkWomenSafe">பெண்களுக்கு பாதுகாப்பான சூழல் (Women Friendly)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="pj-day-shift" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+            <span class="text-xs font-semibold text-slate-800" data-i18n="chkDayShift">பகல் ஷிப்ட் மட்டும் (Day Shift Only)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="pj-bus-near" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+            <span class="text-xs font-semibold text-slate-800" data-i18n="chkBusNear">பஸ் ஸ்டாப் அருகில் (Bus Stop Near)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="pj-wfh" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500">
+            <span class="text-xs font-semibold text-slate-800" data-i18n="chkWfh">வீட்டிலிருந்து செய்யலாம் (Work From Home)</span>
+          </label>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span data-i18n="btnPublishJob">வேலையைப் பதிவிடு</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 3: PROFILE (சுயவிவரம்) ==================== -->
+    <section id="tab-profile" class="hidden flex-1 p-4 space-y-4">
+      <!-- Live Digital Profile Card -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center gap-3">
+          <div id="card-avatar" class="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-extrabold text-lg flex items-center justify-center shadow">உ</div>
+          <div class="min-w-0 flex-1">
+            <h3 id="card-name" class="text-base font-extrabold truncate">உங்கள் பெயர்</h3>
+            <p id="card-meta" class="text-xs text-slate-300 truncate">பொள்ளாச்சி, கோயம்புத்தூர் • 12th Pass</p>
+          </div>
+          <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-1 rounded-lg">No Resume</span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+          <span><strong id="card-applied-count" class="text-white">0</strong> <span data-i18n="appliedLabel">விண்ணப்பித்தவை</span></span>
+          <button onclick="contactAdminSupport()" class="text-emerald-300 font-bold flex items-center gap-1 hover:underline">
+            <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+            <span data-i18n="helpSupport">உதவி / Support</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1-Minute Profile Form -->
+      <form id="profile-form" onsubmit="handleSaveProfile(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+          <span data-i18n="profileFormTitle">1-நிமிட சுயவிவரம் (Resume தேவையில்லை)</span>
+        </h3>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblYourName">உங்கள் பெயர் *</label>
+          <input type="text" id="prof-name" required placeholder="உதா: கார்த்திக் / பிரியா" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblPhone">போன் எண் *</label>
+            <input type="tel" id="prof-phone" required maxlength="10" placeholder="9876543210" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblEducation">கல்வித் தகுதி</label>
+            <select id="prof-edu" class="w-full px-2.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+              <option value="8th Pass">8th Pass</option>
+              <option value="10th Pass">10th Pass</option>
+              <option value="12th Pass" selected>12th Pass</option>
+              <option value="ITI">ITI</option>
+              <option value="Diploma">Diploma</option>
+              <option value="Degree">Degree / Graduate</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblDistrict">மாவட்டம் *</label>
+            <select id="prof-district" onchange="populateTalukDropdown('prof-district', 'prof-taluk')" class="w-full px-2.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblTaluk">தாலுகா (வட்டம்) *</label>
+            <select id="prof-taluk" class="w-full px-2.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition" data-i18n="btnSaveProfile">சுயவிவரத்தை சேமி</button>
+      </form>
+
+      <!-- My Applied Jobs -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider px-1" data-i18n="myAppliedJobs">நான் விண்ணப்பித்த வேலைகள்</h3>
+        <div id="my-applied-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: OWNER / ADMIN CONTROL PANEL ==================== -->
+    <section id="tab-admin" class="hidden flex-1 p-3.5 space-y-4">
+      <!-- Admin Header Bar -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Owner Control Panel</span>
+          <h2 class="text-base font-extrabold flex items-center gap-1.5 mt-0.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span data-i18n="adminPanelTitle">அட்மின் கட்டுப்பாட்டு அறை</span>
+          </h2>
+        </div>
+        <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-xs font-bold flex items-center gap-1 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Exit</span>
+        </button>
+      </div>
+
+      <!-- Live Dashboard Counters -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+          <p class="text-[11px] font-bold text-slate-500">Live Jobs (நேரலை)</p>
+          <p id="stat-live-jobs" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-amber-50 rounded-2xl border border-amber-200 p-3 shadow-xs">
+          <p class="text-[11px] font-bold text-amber-800">Pending Approval</p>
+          <p id="stat-pending-jobs" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+          <p class="text-[11px] font-bold text-slate-500">Applications (விண்ணப்பம்)</p>
+          <p id="stat-applications" class="text-2xl font-extrabold text-blue-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+          <p class="text-[11px] font-bold text-slate-500">User Profiles (பயனர்கள்)</p>
+          <p id="stat-profiles" class="text-2xl font-extrabold text-purple-600 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Navigation -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="switchAdminSubTab('pending')" id="asub-pending" class="asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Pending (<span id="asub-pending-count">0</span>)</button>
+        <button onclick="switchAdminSubTab('manage')" id="asub-manage" class="asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">All Jobs</button>
+        <button onclick="switchAdminSubTab('apps')" id="asub-apps" class="asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">Applications</button>
+        <button onclick="switchAdminSubTab('broadcast')" id="asub-broadcast" class="asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">Broadcast</button>
+        <button onclick="switchAdminSubTab('settings')" id="asub-settings" class="asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">Settings</button>
+      </div>
+
+      <!-- Sub-Tab 1: Pending Approval Queue -->
+      <div id="admin-sec-pending" class="space-y-3"></div>
+
+      <!-- Sub-Tab 2: Manage All Live Jobs -->
+      <div id="admin-sec-manage" class="hidden space-y-3"></div>
+
+      <!-- Sub-Tab 3: Applications & Profiles -->
+      <div id="admin-sec-apps" class="hidden space-y-4">
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Recent Applications (விண்ணப்பங்கள்)</h3>
+          <div id="admin-apps-list" class="space-y-2.5"></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Registered User Profiles (பயனர்கள்)</h3>
+          <div id="admin-profiles-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 4: Broadcast Announcement Banner -->
+      <div id="admin-sec-broadcast" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="megaphone" class="w-4 h-4 text-amber-500"></i>
+            <span>Broadcast Announcement</span>
+          </h3>
+          <label class="inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="admin-broadcast-active" class="sr-only peer">
+            <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:bg-emerald-600 after:content-[''] after:absolute relative after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+        <p class="text-xs text-slate-500">இந்த அறிவிப்பு Home Screen மேலே அனைத்து பயனர்களுக்கும் தெரியும்.</p>
+        <textarea id="admin-broadcast-msg" rows="3" placeholder="உதா: நாளை காலை 10 மணிக்கு கோவை காந்திபுரத்தில் மாபெரும் தனியார் துறை வேலைவாய்ப்பு முகாம்!" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></textarea>
+        <button onclick="saveBroadcastSettings()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow transition">அறிவிப்பை சேமி (Save Banner)</button>
+      </div>
+
+      <!-- Sub-Tab 5: App Control Settings -->
+      <div id="admin-sec-settings" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-4 shadow-sm">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+          <span>App Control Settings</span>
+        </h3>
+
+        <div class="space-y-3 divide-y divide-slate-100">
+          <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Require Admin Approval</p>
+              <p class="text-[11px] text-slate-500">புதிய வேலைகள் அட்மின் அனுமதிக்குப் பிறகே Live ஆகும்</p>
+            </div>
+            <input type="checkbox" id="set-require-approval" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500">
+          </label>
+
+          <label class="flex items-center justify-between gap-3 pt-3 cursor-pointer">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Allow Public Job Posting</p>
+              <p class="text-[11px] text-slate-500">OFF செய்தால் அட்மின் மட்டுமே வேலை பதிவிட முடியும்</p>
+            </div>
+            <input type="checkbox" id="set-allow-public-post" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500">
+          </label>
+
+          <div class="pt-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Support WhatsApp Number</label>
+            <input type="tel" id="set-support-phone" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+
+          <div class="pt-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Change Admin PIN (4 Digits)</label>
+            <input type="password" id="set-admin-pin" maxlength="6" placeholder="புதிய PIN (உதா: 1234)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <button onclick="saveAdminControlSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow transition">Save Control Settings</button>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-30 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <button onclick="switchTab('jobs')" id="nav-jobs" class="nav-btn flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-emerald-700 font-bold">
+        <i data-lucide="briefcase" class="w-5 h-5"></i>
+        <span class="text-[11px]" data-i18n="navJobs">வேலைகள்</span>
+      </button>
+      <button onclick="switchTab('post')" id="nav-post" class="nav-btn flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-slate-400 font-semibold">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span class="text-[11px]" data-i18n="navPost">ஆள் தேவை</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-slate-400 font-semibold">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[11px]" data-i18n="navProfile">சுயவிவரம்</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL 1: LOCATION PICKER (38 DISTRICTS + TALUKS) ==================== -->
+    <div id="location-modal" class="fixed inset-0 z-50 hidden">
+      <div onclick="closeLocationModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] animate-fade-in"></div>
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white rounded-t-3xl shadow-2xl h-[86vh] flex flex-col animate-slide-up">
+        <div class="p-4 border-b border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+              <span data-i18n="locModalTitle">மாவட்டம் & தாலுகா தேர்வு செய்க</span>
+            </h3>
+            <button onclick="closeLocationModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="loc-search-input" oninput="renderLocationList()" placeholder="மாவட்டம் அல்லது தாலுகா தேடுங்கள் (தமிழ் / English)..." class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <button onclick="selectLocation('All', 'All')" id="loc-opt-all" class="w-full px-3.5 py-2.5 rounded-xl border text-left text-xs font-bold flex items-center justify-between transition">
+            <span class="flex items-center gap-2">
+              <i data-lucide="globe" class="w-4 h-4 text-emerald-600"></i>
+              <span data-i18n="allTamilNadu">தமிழ்நாடு முழுவதும் (அனைத்து மாவட்டங்கள்)</span>
+            </span>
+            <i data-lucide="check" class="w-4 h-4 text-emerald-600 hidden loc-check"></i>
+          </button>
+          <div id="popular-cities-section">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2" data-i18n="popularCities">பிரபல நகரங்கள் (Popular Cities)</p>
+            <div id="popular-cities-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div id="taluk-search-results-section" class="hidden">
+            <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider mb-2" data-i18n="matchingTaluks">பொருந்தும் தாலுகாக்கள் (Matching Taluks)</p>
+            <div id="taluk-search-results-list" class="space-y-1.5"></div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2" data-i18n="all38Districts">தமிழ்நாட்டின் 38 மாவட்டங்கள் & தாலுகாக்கள்</p>
+            <div id="all-districts-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: JOB DETAIL ==================== -->
+    <div id="job-modal" class="fixed inset-0 z-50 hidden">
+      <div onclick="closeJobModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] animate-fade-in"></div>
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col animate-slide-up">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-800" data-i18n="jobDetailsTitle">வேலை விவரம்</h3>
+          <button onclick="closeJobModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="job-modal-body" class="p-4 overflow-y-auto space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: ADMIN LOGIN GATE ==================== -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+      <div onclick="closeAdminLoginModal()" class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs"></div>
+      <div class="relative w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Owner / Admin Login</h3>
+          <p class="text-xs text-slate-500 mt-1">உங்கள் Admin PIN எண்ணை உள்ளிடவும்</p>
+          <p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 px-2 mt-2 inline-block">Default PIN: 1234</p>
+        </div>
+        <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" class="w-full text-center text-xl tracking-[0.5em] font-extrabold py-2.5 bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <p id="admin-pin-error" class="hidden text-xs font-bold text-rose-600">தவறான PIN! மீண்டும் முயற்சிக்கவும்.</p>
+        <div class="flex gap-2">
+          <button onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button onclick="verifyAdminPin()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow">Unlock Panel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: ADMIN EDIT JOB ==================== -->
+    <div id="admin-edit-modal" class="fixed inset-0 z-50 hidden">
+      <div onclick="closeAdminEditModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white rounded-t-3xl shadow-2xl max-h-[88vh] flex flex-col animate-slide-up">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">Edit Job (Admin)</h3>
+          <button onclick="closeAdminEditModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveAdminEditedJob(event)" class="p-4 overflow-y-auto space-y-3">
+          <input type="hidden" id="edit-job-id">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Job Title</label>
+            <input type="text" id="edit-title" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Company</label>
+            <input type="text" id="edit-company" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+              <select id="edit-category" class="w-full px-2.5 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="local">முழு நேரம் (Full-Time)</option>
+                <option value="parttime">பகுதி நேரம் (Part-Time)</option>
+                <option value="women">பெண்களுக்கான வேலை வாய்ப்பு</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Salary</label>
+              <input type="text" id="edit-salary" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">District</label>
+              <select id="edit-district" onchange="populateTalukDropdown('edit-district', 'edit-taluk')" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Taluk</label>
+              <select id="edit-taluk" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Phone</label>
+              <input type="tel" id="edit-phone" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Timing</label>
+              <input type="text" id="edit-timing" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+            <textarea id="edit-desc" rows="2" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm shadow">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl max-w-[90%] text-center"></div>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT + FIREBASE MODULE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 1. ALL 38 TAMIL NADU DISTRICTS & TALUKS ====================
+    const TN_DISTRICTS = [
+      { id: "Ariyalur", en: "Ariyalur", ta: "அரியலூர்", taluks: [{ id: "Ariyalur", en: "Ariyalur", ta: "அரியலூர்" }, { id: "Andimadam", en: "Andimadam", ta: "ஆண்டிமடம்" }, { id: "Sendurai", en: "Sendurai", ta: "செந்துறை" }, { id: "Udayarpalayam", en: "Udayarpalayam", ta: "உடையார்பாளையம்" }] },
+      { id: "Chengalpattu", en: "Chengalpattu", ta: "செங்கல்பட்டு", taluks: [{ id: "Chengalpattu", en: "Chengalpattu", ta: "செங்கல்பட்டு" }, { id: "Tambaram", en: "Tambaram", ta: "தாம்பரம்" }, { id: "Pallavaram", en: "Pallavaram", ta: "பல்லாவரம்" }, { id: "Vandalur", en: "Vandalur", ta: "வண்டலூர்" }, { id: "Thiruporur", en: "Thiruporur", ta: "திருப்போரூர்" }, { id: "Tirukalukundram", en: "Tirukalukundram", ta: "திருக்கழுக்குன்றம்" }, { id: "Maduranthakam", en: "Maduranthakam", ta: "மதுராந்தகம்" }, { id: "Cheyyur", en: "Cheyyur", ta: "செய்யூர்" }] },
+      { id: "Chennai", en: "Chennai", ta: "சென்னை", taluks: [{ id: "Ambattur", en: "Ambattur", ta: "அம்பத்தூர்" }, { id: "Alandur", en: "Alandur", ta: "ஆலந்தூர்" }, { id: "Aminjikarai", en: "Aminjikarai", ta: "அமைந்தகரை" }, { id: "Ayanavaram", en: "Ayanavaram", ta: "அயனாவரம்" }, { id: "Egmore", en: "Egmore", ta: "எழும்பூர்" }, { id: "Guindy", en: "Guindy", ta: "கிண்டி" }, { id: "Madhavaram", en: "Madhavaram", ta: "மாதவரம்" }, { id: "Maduravoyal", en: "Maduravoyal", ta: "மதுரவாயல்" }, { id: "Mambalam", en: "Mambalam", ta: "மாம்பலம்" }, { id: "Mylapore", en: "Mylapore", ta: "மயிலாப்பூர்" }, { id: "Perambur", en: "Perambur", ta: "பெரம்பூர்" }, { id: "Purasawalkam", en: "Purasawalkam", ta: "புரசைவாக்கம்" }, { id: "Sholinganallur", en: "Sholinganallur", ta: "சோழிங்கநல்லூர்" }, { id: "Tiruvottiyur", en: "Tiruvottiyur", ta: "திருவொற்றியூர்" }, { id: "Tondiarpet", en: "Tondiarpet", ta: "தண்டையார்பேட்டை" }, { id: "Velachery", en: "Velachery", ta: "வேளச்சேரி" }] },
+      { id: "Coimbatore", en: "Coimbatore", ta: "கோயம்புத்தூர்", taluks: [{ id: "Coimbatore North", en: "Coimbatore North", ta: "கோயம்புத்தூர் வடக்கு" }, { id: "Coimbatore South", en: "Coimbatore South", ta: "கோயம்புத்தூர் தெற்கு" }, { id: "Pollachi", en: "Pollachi", ta: "பொள்ளாச்சி" }, { id: "Mettupalayam", en: "Mettupalayam", ta: "மேட்டுப்பாளையம்" }, { id: "Sulur", en: "Sulur", ta: "சூலூர்" }, { id: "Annur", en: "Annur", ta: "அன்னூர்" }, { id: "Kinathukadavu", en: "Kinathukadavu", ta: "கிணத்துக்கடவு" }, { id: "Madukkarai", en: "Madukkarai", ta: "மதுக்கரை" }, { id: "Perur", en: "Perur", ta: "பேரூர்" }, { id: "Anaimalai", en: "Anaimalai", ta: "ஆனைமலை" }, { id: "Valparai", en: "Valparai", ta: "வால்பாறை" }] },
+      { id: "Cuddalore", en: "Cuddalore", ta: "கடலூர்", taluks: [{ id: "Cuddalore", en: "Cuddalore", ta: "கடலூர்" }, { id: "Chidambaram", en: "Chidambaram", ta: "சிதம்பரம்" }, { id: "Panruti", en: "Panruti", ta: "பண்ருட்டி" }, { id: "Virudhachalam", en: "Virudhachalam", ta: "விருத்தாச்சலம்" }, { id: "Kurinjipadi", en: "Kurinjipadi", ta: "குறிஞ்சிப்பாடி" }, { id: "Bhuvanagiri", en: "Bhuvanagiri", ta: "புவனகிரி" }, { id: "Kattumannarkoil", en: "Kattumannarkoil", ta: "காட்டுமன்னார்கோயில்" }, { id: "Srimushnam", en: "Srimushnam", ta: "ஸ்ரீமுஷ்ணம்" }, { id: "Tittakudi", en: "Tittakudi", ta: "திட்டக்குடி" }, { id: "Veppur", en: "Veppur", ta: "வேப்பூர்" }] },
+      { id: "Dharmapuri", en: "Dharmapuri", ta: "தருமபுரி", taluks: [{ id: "Dharmapuri", en: "Dharmapuri", ta: "தருமபுரி" }, { id: "Harur", en: "Harur", ta: "அரூர்" }, { id: "Karimangalam", en: "Karimangalam", ta: "காரிமங்கலம்" }, { id: "Nallampalli", en: "Nallampalli", ta: "நல்லம்பள்ளி" }, { id: "Palacode", en: "Palacode", ta: "பாலக்கோடு" }, { id: "Pappireddipatti", en: "Pappireddipatti", ta: "பாப்பிரெட்டிப்பட்டி" }, { id: "Pennagaram", en: "Pennagaram", ta: "பென்னாகரம்" }] },
+      { id: "Dindigul", en: "Dindigul", ta: "திண்டுக்கல்", taluks: [{ id: "Dindigul East", en: "Dindigul East", ta: "திண்டுக்கல் கிழக்கு" }, { id: "Dindigul West", en: "Dindigul West", ta: "திண்டுக்கல் மேற்கு" }, { id: "Palani", en: "Palani", ta: "பழனி" }, { id: "Oddanchatram", en: "Oddanchatram", ta: "ஒட்டன்சத்திரம்" }, { id: "Kodaikanal", en: "Kodaikanal", ta: "கொடைக்கானல்" }, { id: "Natham", en: "Natham", ta: "நத்தம்" }, { id: "Nilakottai", en: "Nilakottai", ta: "நிலக்கோட்டை" }, { id: "Athoor", en: "Athoor", ta: "ஆத்தூர்" }, { id: "Vedasandur", en: "Vedasandur", ta: "வேடசந்தூர்" }, { id: "Gujiliamparai", en: "Gujiliamparai", ta: "குஜிலியம்பாறை" }] },
+      { id: "Erode", en: "Erode", ta: "ஈரோடு", taluks: [{ id: "Erode", en: "Erode", ta: "ஈரோடு" }, { id: "Perundurai", en: "Perundurai", ta: "பெருந்துறை" }, { id: "Gobichettipalayam", en: "Gobichettipalayam", ta: "கோபிச்செட்டிபாளையம்" }, { id: "Bhavani", en: "Bhavani", ta: "பவானி" }, { id: "Sathyamangalam", en: "Sathyamangalam", ta: "சத்தியமங்கலம்" }, { id: "Anthiyur", en: "Anthiyur", ta: "அந்தியூர்" }, { id: "Kodumudi", en: "Kodumudi", ta: "கொடுமுடி" }, { id: "Modakkurichi", en: "Modakkurichi", ta: "மொடக்குறிச்சி" }, { id: "Nambiyur", en: "Nambiyur", ta: "நம்பியூர்" }, { id: "Thalavadi", en: "Thalavadi", ta: "தாளவாடி" }] },
+      { id: "Kallakurichi", en: "Kallakurichi", ta: "கள்ளக்குறிச்சி", taluks: [{ id: "Kallakurichi", en: "Kallakurichi", ta: "கள்ளக்குறிச்சி" }, { id: "Chinnasalem", en: "Chinnasalem", ta: "சின்னசேலம்" }, { id: "Sankarapuram", en: "Sankarapuram", ta: "சங்கராபுரம்" }, { id: "Tirukoilur", en: "Tirukoilur", ta: "திருக்கோவிலூர்" }, { id: "Ulundurpet", en: "Ulundurpet", ta: "உளுந்தூர்பேட்டை" }, { id: "Kalvarayan Hills", en: "Kalvarayan Hills", ta: "கல்வராயன் மலை" }] },
+      { id: "Kanchipuram", en: "Kanchipuram", ta: "காஞ்சிபுரம்", taluks: [{ id: "Kanchipuram", en: "Kanchipuram", ta: "காஞ்சிபுரம்" }, { id: "Sriperumbudur", en: "Sriperumbudur", ta: "ஸ்ரீபெரும்புதூர்" }, { id: "Kundrathur", en: "Kundrathur", ta: "குன்றத்தூர்" }, { id: "Uthiramerur", en: "Uthiramerur", ta: "உத்திரமேரூர்" }, { id: "Walajabad", en: "Walajabad", ta: "வாலாஜாபாத்" }] },
+      { id: "Kanyakumari", en: "Kanyakumari", ta: "கன்னியாகுமரி", taluks: [{ id: "Agastheeswaram", en: "Agastheeswaram (Nagercoil)", ta: "அகஸ்தீஸ்வரம் (நாகர்கோவில்)" }, { id: "Kalkulam", en: "Kalkulam", ta: "கல்குளம்" }, { id: "Vilavancode", en: "Vilavancode", ta: "விளவங்கோடு" }, { id: "Thovalai", en: "Thovalai", ta: "தோவாளை" }, { id: "Killiyoor", en: "Killiyoor", ta: "கிள்ளியூர்" }, { id: "Thiruvattar", en: "Thiruvattar", ta: "திருவட்டாறு" }] },
+      { id: "Karur", en: "Karur", ta: "கரூர்", taluks: [{ id: "Karur", en: "Karur", ta: "கரூர்" }, { id: "Aravakurichi", en: "Aravakurichi", ta: "அரவக்குறிச்சி" }, { id: "Kadavur", en: "Kadavur", ta: "கடவூர்" }, { id: "Krishnarayapuram", en: "Krishnarayapuram", ta: "கிருஷ்ணராயபுரம்" }, { id: "Kulithalai", en: "Kulithalai", ta: "குளித்தலை" }, { id: "Manmangalam", en: "Manmangalam", ta: "மண்மங்கலம்" }, { id: "Pugalur", en: "Pugalur", ta: "புகழூர்" }] },
+      { id: "Krishnagiri", en: "Krishnagiri", ta: "கிருஷ்ணகிரி", taluks: [{ id: "Krishnagiri", en: "Krishnagiri", ta: "கிருஷ்ணகிரி" }, { id: "Hosur", en: "Hosur", ta: "ஓசூர்" }, { id: "Denkanikottai", en: "Denkanikottai", ta: "தேன்கனிக்கோட்டை" }, { id: "Pochampalli", en: "Pochampalli", ta: "போச்சம்பள்ளி" }, { id: "Uthangarai", en: "Uthangarai", ta: "ஊத்தங்கரை" }, { id: "Bargur", en: "Bargur", ta: "பர்கூர்" }, { id: "Shoolagiri", en: "Shoolagiri", ta: "சூளகிரி" }, { id: "Anchetty", en: "Anchetty", ta: "அஞ்செட்டி" }] },
+      { id: "Madurai", en: "Madurai", ta: "மதுரை", taluks: [{ id: "Madurai North", en: "Madurai North", ta: "மதுரை வடக்கு" }, { id: "Madurai South", en: "Madurai South", ta: "மதுரை தெற்கு" }, { id: "Madurai East", en: "Madurai East", ta: "மதுரை கிழக்கு" }, { id: "Madurai West", en: "Madurai West", ta: "மதுரை மேற்கு" }, { id: "Melur", en: "Melur", ta: "மேலூர்" }, { id: "Thirumangalam", en: "Thirumangalam", ta: "திருமங்கலம்" }, { id: "Usilampatti", en: "Usilampatti", ta: "உசிலம்பட்டி" }, { id: "Vadipatti", en: "Vadipatti", ta: "வாடிப்பட்டி" }, { id: "Peraiyur", en: "Peraiyur", ta: "பேரையூர்" }, { id: "Thiruparankundram", en: "Thiruparankundram", ta: "திருப்பரங்குன்றம்" }, { id: "Kalligudi", en: "Kalligudi", ta: "கள்ளிக்குடி" }] },
+      { id: "Mayiladuthurai", en: "Mayiladuthurai", ta: "மயிலாடுதுறை", taluks: [{ id: "Mayiladuthurai", en: "Mayiladuthurai", ta: "மயிலாடுதுறை" }, { id: "Sirkazhi", en: "Sirkazhi", ta: "சீர்காழி" }, { id: "Kuthalam", en: "Kuthalam", ta: "குத்தாலம்" }, { id: "Tharangambadi", en: "Tharangambadi", ta: "தரங்கம்பாடி" }] },
+      { id: "Nagapattinam", en: "Nagapattinam", ta: "நாகப்பட்டினம்", taluks: [{ id: "Nagapattinam", en: "Nagapattinam", ta: "நாகப்பட்டினம்" }, { id: "Kilvelur", en: "Kilvelur", ta: "கீழ்வேளூர்" }, { id: "Thirukkuvalai", en: "Thirukkuvalai", ta: "திருக்குவளை" }, { id: "Vedaranyam", en: "Vedaranyam", ta: "வேதாரண்யம்" }] },
+      { id: "Namakkal", en: "Namakkal", ta: "நாமக்கல்", taluks: [{ id: "Namakkal", en: "Namakkal", ta: "நாமக்கல்" }, { id: "Tiruchengode", en: "Tiruchengode", ta: "திருச்செங்கோடு" }, { id: "Rasipuram", en: "Rasipuram", ta: "ராசிபுரம்" }, { id: "Paramathi Velur", en: "Paramathi Velur", ta: "பரமத்தி வேலூர்" }, { id: "Komarapalayam", en: "Komarapalayam", ta: "குமாரபாளையம்" }, { id: "Sendamangalam", en: "Sendamangalam", ta: "சேந்தமங்கலம்" }, { id: "Mohanur", en: "Mohanur", ta: "மோகனூர்" }, { id: "Kolli Hills", en: "Kolli Hills", ta: "கொல்லிமலை" }] },
+      { id: "Nilgiris", en: "Nilgiris", ta: "நீலகிரி", taluks: [{ id: "Udhagamandalam", en: "Udhagamandalam (Ooty)", ta: "உதகமண்டலம் (ஊட்டி)" }, { id: "Coonoor", en: "Coonoor", ta: "குன்னூர்" }, { id: "Kotagiri", en: "Kotagiri", ta: "கோத்தகிரி" }, { id: "Gudalur", en: "Gudalur", ta: "கூடலூர்" }, { id: "Kundah", en: "Kundah", ta: "குந்தா" }, { id: "Pandalur", en: "Pandalur", ta: "பந்தலூர்" }] },
+      { id: "Perambalur", en: "Perambalur", ta: "பெரம்பலூர்", taluks: [{ id: "Perambalur", en: "Perambalur", ta: "பெரம்பலூர்" }, { id: "Alathur", en: "Alathur", ta: "ஆலத்தூர்" }, { id: "Kunnam", en: "Kunnam", ta: "குன்னம்" }, { id: "Veppanthattai", en: "Veppanthattai", ta: "வேப்பந்தட்டை" }] },
+      { id: "Pudukkottai", en: "Pudukkottai", ta: "புதுக்கோட்டை", taluks: [{ id: "Pudukkottai", en: "Pudukkottai", ta: "புதுக்கோட்டை" }, { id: "Alangudi", en: "Alangudi", ta: "ஆலங்குடி" }, { id: "Aranthangi", en: "Aranthangi", ta: "அறந்தாங்கி" }, { id: "Avudaiyarkoil", en: "Avudaiyarkoil", ta: "ஆவுடையார்கோவில்" }, { id: "Gandarvakottai", en: "Gandarvakottai", ta: "கந்தர்வக்கோட்டை" }, { id: "Iluppur", en: "Iluppur", ta: "இலுப்பூர்" }, { id: "Karambakudi", en: "Karambakudi", ta: "கறம்பக்குடி" }, { id: "Kulathur", en: "Kulathur", ta: "குளத்தூர்" }, { id: "Manamelkudi", en: "Manamelkudi", ta: "மணமேல்குடி" }, { id: "Ponnamaravathi", en: "Ponnamaravathi", ta: "பொன்னமராவதி" }, { id: "Thirumayam", en: "Thirumayam", ta: "திருமயம்" }, { id: "Viralimalai", en: "Viralimalai", ta: "விராலிமலை" }] },
+      { id: "Ramanathapuram", en: "Ramanathapuram", ta: "இராமநாதபுரம்", taluks: [{ id: "Ramanathapuram", en: "Ramanathapuram", ta: "இராமநாதபுரம்" }, { id: "Rameswaram", en: "Rameswaram", ta: "இராமேஸ்வரம்" }, { id: "Paramakudi", en: "Paramakudi", ta: "பரமக்குடி" }, { id: "Kamuthi", en: "Kamuthi", ta: "கமுதி" }, { id: "Kadaladi", en: "Kadaladi", ta: "கடலாடி" }, { id: "Keelakarai", en: "Keelakarai", ta: "கீழக்கரை" }, { id: "Mudukulathur", en: "Mudukulathur", ta: "முதுகுளத்தூர்" }, { id: "Rajasingamangalam", en: "Rajasingamangalam", ta: "இராஜசிங்கமங்கலம்" }, { id: "Tiruvadanai", en: "Tiruvadanai", ta: "திருவாடானை" }] },
+      { id: "Ranipet", en: "Ranipet", ta: "இராணிப்பேட்டை", taluks: [{ id: "Walajah", en: "Walajah (Ranipet)", ta: "வாலாஜா (இராணிப்பேட்டை)" }, { id: "Arakkonam", en: "Arakkonam", ta: "அரக்கோணம்" }, { id: "Arcot", en: "Arcot", ta: "ஆற்காடு" }, { id: "Kalavai", en: "Kalavai", ta: "கலவை" }, { id: "Nemili", en: "Nemili", ta: "நெமிலி" }, { id: "Sholinghur", en: "Sholinghur", ta: "சோளிங்கர்" }] },
+      { id: "Salem", en: "Salem", ta: "சேலம்", taluks: [{ id: "Salem", en: "Salem", ta: "சேலம்" }, { id: "Salem South", en: "Salem South", ta: "சேலம் தெற்கு" }, { id: "Salem West", en: "Salem West", ta: "சேலம் மேற்கு" }, { id: "Attur", en: "Attur", ta: "ஆத்தூர்" }, { id: "Mettur", en: "Mettur", ta: "மேட்டூர்" }, { id: "Omalur", en: "Omalur", ta: "ஓமலூர்" }, { id: "Sankari", en: "Sankari", ta: "சங்ககிரி" }, { id: "Edappadi", en: "Edappadi", ta: "எடப்பாடி" }, { id: "Gangavalli", en: "Gangavalli", ta: "கெங்கவல்லி" }, { id: "Kadayampatti", en: "Kadayampatti", ta: "காடையாம்பட்டி" }, { id: "Pethanaickenpalayam", en: "Pethanaickenpalayam", ta: "பெத்தநாயக்கன்பாளையம்" }, { id: "Vazhapadi", en: "Vazhapadi", ta: "வாழப்பாடி" }, { id: "Yercaud", en: "Yercaud", ta: "ஏற்காடு" }] },
+      { id: "Sivaganga", en: "Sivaganga", ta: "சிவகங்கை", taluks: [{ id: "Sivaganga", en: "Sivaganga", ta: "சிவகங்கை" }, { id: "Karaikudi", en: "Karaikudi", ta: "காரைக்குடி" }, { id: "Devakottai", en: "Devakottai", ta: "தேவகோட்டை" }, { id: "Ilayangudi", en: "Ilayangudi", ta: "இளையான்குடி" }, { id: "Kalaiyarkoil", en: "Kalaiyarkoil", ta: "காளையார்கோவில்" }, { id: "Manamadurai", en: "Manamadurai", ta: "மானாமதுரை" }, { id: "Singampunari", en: "Singampunari", ta: "சிங்கம்புணரி" }, { id: "Thirupuvanam", en: "Thirupuvanam", ta: "திருப்புவனம்" }, { id: "Tirupathur", en: "Tirupathur", ta: "திருப்பத்தூர்" }] },
+      { id: "Tenkasi", en: "Tenkasi", ta: "தென்காசி", taluks: [{ id: "Tenkasi", en: "Tenkasi", ta: "தென்காசி" }, { id: "Sankarankovil", en: "Sankarankovil", ta: "சங்கரன்கோவில்" }, { id: "Shenkottai", en: "Shenkottai", ta: "செங்கோட்டை" }, { id: "Kadayanallur", en: "Kadayanallur", ta: "கடையநல்லூர்" }, { id: "Alangulam", en: "Alangulam", ta: "ஆலங்குளம்" }, { id: "Sivagiri", en: "Sivagiri", ta: "சிவகிரி" }, { id: "Thiruvengadam", en: "Thiruvengadam", ta: "திருவேங்கடம்" }, { id: "Veerakeralampudur", en: "Veerakeralampudur", ta: "வீரகேரளம்புதூர்" }] },
+      { id: "Thanjavur", en: "Thanjavur", ta: "தஞ்சாவூர்", taluks: [{ id: "Thanjavur", en: "Thanjavur", ta: "தஞ்சாவூர்" }, { id: "Kumbakonam", en: "Kumbakonam", ta: "கும்பகோணம்" }, { id: "Pattukkottai", en: "Pattukkottai", ta: "பட்டுக்கோட்டை" }, { id: "Orathanadu", en: "Orathanadu", ta: "ஒரத்தநாடு" }, { id: "Papanasam", en: "Papanasam", ta: "பாபநாசம்" }, { id: "Peravurani", en: "Peravurani", ta: "பேராவூரணி" }, { id: "Thiruvaiyaru", en: "Thiruvaiyaru", ta: "திருவையாறு" }, { id: "Thiruvidaimarudur", en: "Thiruvidaimarudur", ta: "திருவிடைமருதூர்" }, { id: "Budalur", en: "Budalur", ta: "பூதலூர்" }] },
+      { id: "Theni", en: "Theni", ta: "தேனி", taluks: [{ id: "Theni", en: "Theni", ta: "தேனி" }, { id: "Periyakulam", en: "Periyakulam", ta: "பெரியகுளம்" }, { id: "Bodinayakanur", en: "Bodinayakanur", ta: "போடிநாயக்கனூர்" }, { id: "Andipatti", en: "Andipatti", ta: "ஆண்டிப்பட்டி" }, { id: "Uthamapalayam", en: "Uthamapalayam", ta: "உத்தமபாளையம்" }] },
+      { id: "Thoothukudi", en: "Thoothukudi", ta: "தூத்துக்குடி", taluks: [{ id: "Thoothukudi", en: "Thoothukudi", ta: "தூத்துக்குடி" }, { id: "Kovilpatti", en: "Kovilpatti", ta: "கோவில்பட்டி" }, { id: "Tiruchendur", en: "Tiruchendur", ta: "திருச்செந்தூர்" }, { id: "Srivaikuntam", en: "Srivaikuntam", ta: "ஸ்ரீவைகுண்டம்" }, { id: "Eral", en: "Eral", ta: "ஏரல்" }, { id: "Ettayapuram", en: "Ettayapuram", ta: "எட்டயபுரம்" }, { id: "Kayathar", en: "Kayathar", ta: "கயத்தாறு" }, { id: "Ottapidaram", en: "Ottapidaram", ta: "ஓட்டப்பிடாரம்" }, { id: "Sathankulam", en: "Sathankulam", ta: "சாத்தான்குளம்" }, { id: "Vilathikulam", en: "Vilathikulam", ta: "விளாத்திகுளம்" }] },
+      { id: "Tiruchirappalli", en: "Tiruchirappalli", ta: "திருச்சிராப்பள்ளி", taluks: [{ id: "Tiruchirappalli East", en: "Tiruchirappalli East", ta: "திருச்சி கிழக்கு" }, { id: "Tiruchirappalli West", en: "Tiruchirappalli West", ta: "திருச்சி மேற்கு" }, { id: "Srirangam", en: "Srirangam", ta: "ஸ்ரீரங்கம்" }, { id: "Lalgudi", en: "Lalgudi", ta: "லால்குடி" }, { id: "Manapparai", en: "Manapparai", ta: "மணப்பாறை" }, { id: "Musiri", en: "Musiri", ta: "முசிறி" }, { id: "Thuraiyur", en: "Thuraiyur", ta: "துறையூர்" }, { id: "Thiruverumbur", en: "Thiruverumbur", ta: "திருவெறும்பூர்" }, { id: "Manachanallur", en: "Manachanallur", ta: "மண்ணச்சநல்லூர்" }, { id: "Marungapuri", en: "Marungapuri", ta: "மருங்காபுரி" }, { id: "Thottiam", en: "Thottiam", ta: "தொட்டியம்" }] },
+      { id: "Tirunelveli", en: "Tirunelveli", ta: "திருநெல்வேலி", taluks: [{ id: "Tirunelveli", en: "Tirunelveli", ta: "திருநெல்வேலி" }, { id: "Palayamkottai", en: "Palayamkottai", ta: "பாளையங்கோட்டை" }, { id: "Ambasamudram", en: "Ambasamudram", ta: "அம்பாசமுத்திரம்" }, { id: "Cheranmahadevi", en: "Cheranmahadevi", ta: "சேரன்மகாதேவி" }, { id: "Nanguneri", en: "Nanguneri", ta: "நாங்குநேரி" }, { id: "Radhapuram", en: "Radhapuram", ta: "ராதாபுரம்" }, { id: "Manur", en: "Manur", ta: "மானூர்" }, { id: "Tisayanvilai", en: "Tisayanvilai", ta: "திசையன்விளை" }] },
+      { id: "Tirupattur", en: "Tirupattur", ta: "திருப்பத்தூர்", taluks: [{ id: "Tirupattur", en: "Tirupattur", ta: "திருப்பத்தூர்" }, { id: "Ambur", en: "Ambur", ta: "ஆம்பூர்" }, { id: "Vaniyambadi", en: "Vaniyambadi", ta: "வாணியம்பாடி" }, { id: "Natrampalli", en: "Natrampalli", ta: "நாட்றம்பள்ளி" }] },
+      { id: "Tiruppur", en: "Tiruppur", ta: "திருப்பூர்", taluks: [{ id: "Tiruppur North", en: "Tiruppur North", ta: "திருப்பூர் வடக்கு" }, { id: "Tiruppur South", en: "Tiruppur South", ta: "திருப்பூர் தெற்கு" }, { id: "Udumalaipettai", en: "Udumalaipettai", ta: "உடுமலைப்பேட்டை" }, { id: "Madathukulam", en: "Madathukulam", ta: "மடத்துக்குளம்" }, { id: "Avinashi", en: "Avinashi", ta: "அவிநாசி" }, { id: "Palladam", en: "Palladam", ta: "பல்லடம்" }, { id: "Dharapuram", en: "Dharapuram", ta: "தாராபுரம்" }, { id: "Kangeyam", en: "Kangeyam", ta: "காங்கேயம்" }, { id: "Uthukuli", en: "Uthukuli", ta: "ஊத்துக்குளி" }] },
+      { id: "Tiruvallur", en: "Tiruvallur", ta: "திருவள்ளூர்", taluks: [{ id: "Tiruvallur", en: "Tiruvallur", ta: "திருவள்ளூர்" }, { id: "Avadi", en: "Avadi", ta: "ஆவடி" }, { id: "Poonamallee", en: "Poonamallee", ta: "பூந்தமல்லி" }, { id: "Ponneri", en: "Ponneri", ta: "பொன்னேரி" }, { id: "Gummidipoondi", en: "Gummidipoondi", ta: "கும்மிடிப்பூண்டி" }, { id: "Pallipattu", en: "Pallipattu", ta: "பள்ளிப்பட்டு" }, { id: "R.K. Pet", en: "R.K. Pet", ta: "ஆர்.கே. பேட்டை" }, { id: "Tiruttani", en: "Tiruttani", ta: "திருத்தணி" }, { id: "Uthukottai", en: "Uthukottai", ta: "ஊத்துக்கோட்டை" }] },
+      { id: "Tiruvannamalai", en: "Tiruvannamalai", ta: "திருவண்ணாமலை", taluks: [{ id: "Tiruvannamalai", en: "Tiruvannamalai", ta: "திருவண்ணாமலை" }, { id: "Arni", en: "Arni", ta: "ஆரணி" }, { id: "Chengam", en: "Chengam", ta: "செங்கம்" }, { id: "Cheyyar", en: "Cheyyar", ta: "செய்யாறு" }, { id: "Polur", en: "Polur", ta: "போளூர்" }, { id: "Vandavasi", en: "Vandavasi", ta: "வந்தவாசி" }, { id: "Chetpet", en: "Chetpet", ta: "சேத்துப்பட்டு" }, { id: "Jamunamarathoor", en: "Jamunamarathoor", ta: "ஜமுனாமரத்தூர்" }, { id: "Kalasapakkam", en: "Kalasapakkam", ta: "கலசப்பாக்கம்" }, { id: "Kilpennathur", en: "Kilpennathur", ta: "கீழ்பென்னாத்தூர்" }, { id: "Thandarampattu", en: "Thandarampattu", ta: "தண்டராம்பட்டு" }, { id: "Vembakkam", en: "Vembakkam", ta: "வெம்பாக்கம்" }] },
+      { id: "Tiruvarur", en: "Tiruvarur", ta: "திருவாரூர்", taluks: [{ id: "Tiruvarur", en: "Tiruvarur", ta: "திருவாரூர்" }, { id: "Mannargudi", en: "Mannargudi", ta: "மன்னார்குடி" }, { id: "Nannilam", en: "Nannilam", ta: "நன்னிலம்" }, { id: "Thiruthuraipoondi", en: "Thiruthuraipoondi", ta: "திருத்துறைப்பூண்டி" }, { id: "Koothanallur", en: "Koothanallur", ta: "கூத்தாநல்லூர்" }, { id: "Kudavasal", en: "Kudavasal", ta: "குடவாசல்" }, { id: "Needamangalam", en: "Needamangalam", ta: "நீடாமங்கலம்" }, { id: "Valangaiman", en: "Valangaiman", ta: "வலங்கைமான்" }] },
+      { id: "Vellore", en: "Vellore", ta: "வேலூர்", taluks: [{ id: "Vellore", en: "Vellore", ta: "வேலூர்" }, { id: "Katpadi", en: "Katpadi", ta: "காட்பாடி" }, { id: "Gudiyatham", en: "Gudiyatham", ta: "குடியாத்தம்" }, { id: "Anaicut", en: "Anaicut", ta: "அணைக்கட்டு" }, { id: "K.V. Kuppam", en: "K.V. Kuppam", ta: "கே.வி. குப்பம்" }, { id: "Pernambut", en: "Pernambut", ta: "பேரணாம்பட்டு" }] },
+      { id: "Viluppuram", en: "Viluppuram", ta: "விழுப்புரம்", taluks: [{ id: "Viluppuram", en: "Viluppuram", ta: "விழுப்புரம்" }, { id: "Tindivanam", en: "Tindivanam", ta: "திண்டிவனம்" }, { id: "Gingee", en: "Gingee", ta: "செஞ்சி" }, { id: "Kandachipuram", en: "Kandachipuram", ta: "கண்டாச்சிபுரம்" }, { id: "Marakkanam", en: "Marakkanam", ta: "மரக்காணம்" }, { id: "Melmalayanur", en: "Melmalayanur", ta: "மேல்மலையனூர்" }, { id: "Thiruvennainallur", en: "Thiruvennainallur", ta: "திருவெண்ணெய்நல்லூர்" }, { id: "Vanur", en: "Vanur", ta: "வானூர்" }, { id: "Vikravandi", en: "Vikravandi", ta: "விக்கிரவாண்டி" }] },
+      { id: "Virudhunagar", en: "Virudhunagar", ta: "விருதுநகர்", taluks: [{ id: "Virudhunagar", en: "Virudhunagar", ta: "விருதுநகர்" }, { id: "Sivakasi", en: "Sivakasi", ta: "சிவகாசி" }, { id: "Rajapalayam", en: "Rajapalayam", ta: "இராஜபாளையம்" }, { id: "Srivilliputhur", en: "Srivilliputhur", ta: "ஸ்ரீவில்லிபுத்தூர்" }, { id: "Aruppukkottai", en: "Aruppukkottai", ta: "அருப்புக்கோட்டை" }, { id: "Sattur", en: "Sattur", ta: "சாத்தூர்" }, { id: "Kariapatti", en: "Kariapatti", ta: "காரியாபட்டி" }, { id: "Tiruchuli", en: "Tiruchuli", ta: "திருச்சுழி" }, { id: "Vembakottai", en: "Vembakottai", ta: "வெம்பக்கோட்டை" }, { id: "Watrap", en: "Watrap", ta: "வத்திராயிருப்பு" }] }
+    ];
+
+    const POPULAR_CITIES = [
+      { id: "Chennai", en: "Chennai", ta: "சென்னை" },
+      { id: "Coimbatore", en: "Coimbatore", ta: "கோயம்புத்தூர்" },
+      { id: "Madurai", en: "Madurai", ta: "மதுரை" },
+      { id: "Tiruchirappalli", en: "Trichy", ta: "திருச்சி" },
+      { id: "Salem", en: "Salem", ta: "சேலம்" },
+      { id: "Tiruppur", en: "Tiruppur", ta: "திருப்பூர்" },
+      { id: "Erode", en: "Erode", ta: "ஈரோடு" },
+      { id: "Tirunelveli", en: "Tirunelveli", ta: "திருநெல்வேலி" },
+      { id: "Thanjavur", en: "Thanjavur", ta: "தஞ்சாவூர்" },
+      { id: "Vellore", en: "Vellore", ta: "வேலூர்" }
+    ];
+
+    // ==================== 2. TRANSLATIONS (TAMIL & ENGLISH) ====================
+    const i18n = {
+      ta: {
+        appName: "நம்ம வேலை",
+        appTagline: "தமிழ்நாடு உள்ளூர் வேலை வாய்ப்புகள்",
+        searchPlaceholder: "வேலை, கடை, ஊர் தேடுங்கள்...",
+        allDistricts: "தமிழ்நாடு முழுவதும்",
+        allTamilNadu: "தமிழ்நாடு முழுவதும் (அனைத்து மாவட்டங்கள்)",
+        allTaluks: "அனைத்து தாலுகாக்கள்",
+        locModalTitle: "மாவட்டம் & தாலுகா தேர்வு செய்க",
+        popularCities: "பிரபல நகரங்கள் (Popular Cities)",
+        matchingTaluks: "பொருந்தும் தாலுகாக்கள் (Matching Taluks)",
+        all38Districts: "தமிழ்நாட்டின் 38 மாவட்டங்கள் & தாலுகாக்கள்",
+        catAll: "அனைத்தும்",
+        catLocal: "முழு நேரம்",
+        catPartTime: "பகுதி நேரம்",
+        catWomen: "பெண்களுக்கான வேலை வாய்ப்பு",
+        filterVerified: "Verified மட்டும்",
+        filterDayShift: "பகல் ஷிப்ட்",
+        filterBusNear: "பஸ் ஸ்டாப் அருகில்",
+        filterWfh: "வீட்டிலிருந்து",
+        resetFilters: "வடிகட்டலை நீக்கு",
+        jobsAvailable: "வேலைகள் உள்ளன",
+        noJobsFound: "இந்த தாலுகாவில் தற்போது வேலைகள் எதுவும் இல்லை.",
+        viewAllInDistrict: "இந்த மாவட்டத்தின் அனைத்து வேலைகளையும் பார்",
+        navJobs: "வேலைகள்",
+        navPost: "ஆள் தேவை",
+        navProfile: "சுயவிவரம்",
+        verified: "Verified",
+        featured: "அவசரம் / Featured",
+        womenSafe: "பெண்களுக்கு பாதுகாப்பானது",
+        wfhBadge: "வீட்டிலிருந்து வேலை",
+        dayShiftBadge: "பகல் ஷிப்ட்",
+        busNearBadge: "பஸ் ஸ்டாப் அருகில்",
+        monthUnit: "/ மாதம்",
+        dayUnit: "/ நாள்",
+        btnApply: "1-Tap விண்ணப்பி",
+        btnApplied: "விண்ணப்பித்தாயிற்று",
+        btnCall: "அழைக்க",
+        btnWhatsApp: "WhatsApp",
+        btnShare: "பகிர்",
+        postJobTitle: "புதிய வேலை பதிவிடுங்கள்",
+        postJobSub: "உங்கள் கடை, ஆபீஸ் அல்லது நிறுவனத்திற்குத் தகுதியான ஆட்களை 2 நிமிடங்களில் தேடுங்கள்.",
+        approvalNotice: "பாதுகாப்புக் காரணங்களுக்காக, நீங்கள் பதிவிடும் வேலை அட்மின் சரிபார்த்த பிறகே (Admin Approval) அனைவருக்கும் தெரியும்.",
+        postingPausedTitle: "பொது வேலைப் பதிவு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது",
+        postingPausedDesc: "தற்போது அட்மின் மட்டுமே புதிய வேலைகளைப் பதிவிட முடியும். உங்கள் வேலையைப் பதிவிட அட்மின் வாட்ஸ்அப்பில் தொடர்பு கொள்ளவும்.",
+        contactAdminWhatsApp: "அட்மின் வாட்ஸ்அப் தொடர்பு",
+        btnPublishJob: "வேலையைப் பதிவிடு",
+        profileFormTitle: "1-நிமிட சுயவிவரம் (Resume தேவையில்லை)",
+        btnSaveProfile: "சுயவிவரத்தை சேமி",
+        myAppliedJobs: "நான் விண்ணப்பித்த வேலைகள்",
+        appliedLabel: "விண்ணப்பித்தவை",
+        helpSupport: "உதவி / Support",
+        jobDetailsTitle: "வேலை விவரம்",
+        adminPanelTitle: "அட்மின் கட்டுப்பாட்டு அறை",
+        toastApplied: "வேலைக்கு வெற்றிகரமாக விண்ணப்பித்தீர்கள்!",
+        toastPostedPending: "வேலை பதிவானது! அட்மின் அனுமதித்தவுடன் நேரலையில் தெரியும்.",
+        toastPostedLive: "புதிய வேலை நேரலையில் வெளியிடப்பட்டது!",
+        toastProfileSaved: "உங்கள் சுயவிவரம் சேமிக்கப்பட்டது!"
+      },
+      en: {
+        appName: "Namma Velai",
+        appTagline: "Tamil Nadu Local Jobs",
+        searchPlaceholder: "Search job, shop, town...",
+        allDistricts: "All Tamil Nadu",
+        allTamilNadu: "All Tamil Nadu (All 38 Districts)",
+        allTaluks: "All Taluks",
+        locModalTitle: "Select District & Taluk",
+        popularCities: "Popular Cities",
+        matchingTaluks: "Matching Taluks",
+        all38Districts: "All 38 Districts & Taluks of Tamil Nadu",
+        catAll: "All",
+        catLocal: "Full-Time",
+        catPartTime: "Part-Time",
+        catWomen: "Jobs for Women",
+        filterVerified: "Verified Only",
+        filterDayShift: "Day Shift",
+        filterBusNear: "Bus Stop Near",
+        filterWfh: "Work from Home",
+        resetFilters: "Reset Filters",
+        jobsAvailable: "Jobs Available",
+        noJobsFound: "No jobs found in this taluk yet.",
+        viewAllInDistrict: "View all jobs in this District",
+        navJobs: "Jobs",
+        navPost: "Post Job",
+        navProfile: "Profile",
+        verified: "Verified",
+        featured: "Urgent / Featured",
+        womenSafe: "Women Safe",
+        wfhBadge: "Work from Home",
+        dayShiftBadge: "Day Shift",
+        busNearBadge: "Bus Stop Near",
+        monthUnit: "/ Month",
+        dayUnit: "/ Day",
+        btnApply: "1-Tap Apply",
+        btnApplied: "Applied",
+        btnCall: "Call",
+        btnWhatsApp: "WhatsApp",
+        btnShare: "Share",
+        postJobTitle: "Post a New Job",
+        postJobSub: "Hire trusted local staff for your shop, office, or business in 2 minutes.",
+        approvalNotice: "For safety, all new jobs go through Admin Approval before appearing publicly.",
+        postingPausedTitle: "Public Job Posting is Paused",
+        postingPausedDesc: "Currently only Admin can publish new jobs. Contact Admin via WhatsApp to post your vacancy.",
+        contactAdminWhatsApp: "Contact Admin on WhatsApp",
+        btnPublishJob: "Submit Job",
+        profileFormTitle: "1-Minute Profile (No Resume Needed)",
+        btnSaveProfile: "Save Profile",
+        myAppliedJobs: "My Applied Jobs",
+        appliedLabel: "Applied",
+        helpSupport: "Help / Support",
+        jobDetailsTitle: "Job Details",
+        adminPanelTitle: "Admin Control Panel",
+        toastApplied: "Applied successfully!",
+        toastPostedPending: "Job submitted! It will go live after Admin approval.",
+        toastPostedLive: "New job published live!",
+        toastProfileSaved: "Profile saved successfully!"
+      }
+    };
+
+    // ==================== 3. PRE-SEEDED SAMPLE JOBS (INCLUDING 2 PENDING APPROVAL) ====================
+    const SEED_JOBS = [
+      {
+        id: "job_1",
+        status: "live",
+        featured: true,
+        titleTa: "டெக்ஸ்டைல் ஷோரூம் சேல்ஸ் & பில்லிங்",
+        titleEn: "Textile Showroom Sales & Billing Staff",
+        company: "Sri Kumaran Silks",
+        category: "local",
+        district: "Coimbatore",
+        taluk: "Coimbatore North",
+        area: "Gandhipuram",
+        salary: "14,000 - 18,000",
+        salaryType: "month",
+        timing: "9:30 AM - 7:30 PM",
+        phone: "9842211001",
+        verified: true,
+        womenSafe: true,
+        dayShift: true,
+        busNear: true,
+        wfh: false,
+        descTa: "10th/12th படித்த ஆண், பெண் இருபாலரும் விண்ணப்பிக்கலாம். மதிய உணவு வசதி உண்டு.",
+        descEn: "10th/12th pass male or female candidates can apply. Free lunch provided.",
+        createdAt: Date.now() - 500000
+      },
+      {
+        id: "job_2",
+        status: "live",
+        featured: false,
+        titleTa: "பெண்களுக்கான ஆன்லைன் டேட்டா என்ட்ரி (WFH)",
+        titleEn: "Women Work-From-Home Data Entry",
+        company: "Kovai Looms Direct",
+        category: "women",
+        district: "Tiruppur",
+        taluk: "Udumalaipettai",
+        area: "Palani Road",
+        salary: "10,000 - 13,000",
+        salaryType: "month",
+        timing: "Flexible (4-5 hrs/day)",
+        phone: "9842211002",
+        verified: true,
+        womenSafe: true,
+        dayShift: true,
+        busNear: true,
+        wfh: true,
+        descTa: "வீட்டிலிருந்தே மொபைல்/லேப்டாப் மூலம் ஆர்டர் விவரங்களை பதிவு செய்யும் வேலை. பெண்களுக்கு மட்டும்.",
+        descEn: "Manage daily textile order entries from home using smartphone or laptop. Women only.",
+        createdAt: Date.now() - 400000
+      },
+      {
+        id: "job_3",
+        status: "live",
+        featured: false,
+        titleTa: "கல்லூரி மாணவர்களுக்கான ஈவென்ட் & கேட்டரிங்",
+        titleEn: "Weekend Event & Catering Helper",
+        company: "Madurai Royal Caterers",
+        category: "parttime",
+        district: "Madurai",
+        taluk: "Madurai North",
+        area: "KK Nagar",
+        salary: "850",
+        salaryType: "day",
+        timing: "7:00 AM - 3:00 PM",
+        phone: "9842211003",
+        verified: true,
+        womenSafe: false,
+        dayShift: true,
+        busNear: true,
+        wfh: false,
+        descTa: "சனி, ஞாயிறு மட்டும் பகுதி நேர வேலை. வேலை முடிந்தவுடன் அன்றே சம்பளம்.",
+        descEn: "Weekend part-time work for college students. Same-day payment.",
+        createdAt: Date.now() - 300000
+      },
+      {
+        id: "job_4",
+        status: "live",
+        featured: false,
+        titleTa: "மருத்துவமனை வரவேற்பாளர் (Receptionist - Women)",
+        titleEn: "Clinic Front Desk Receptionist (Women)",
+        company: "Arogya Specialty Clinic",
+        category: "women",
+        district: "Chennai",
+        taluk: "Mambalam",
+        area: "T. Nagar",
+        salary: "15,000 - 17,000",
+        salaryType: "month",
+        timing: "9:00 AM - 5:30 PM",
+        phone: "9842211004",
+        verified: true,
+        womenSafe: true,
+        dayShift: true,
+        busNear: true,
+        wfh: false,
+        descTa: "பகல் ஷிப்ட் மட்டும். பஸ் ஸ்டாப் அருகில் பாதுகாப்பான பணிச்சூழல்.",
+        descEn: "Day shift only. Safe workplace near bus stop.",
+        createdAt: Date.now() - 250000
+      },
+      {
+        id: "job_5",
+        status: "live",
+        featured: false,
+        titleTa: "தென்னை நார் & வேளாண் பொருட்கள் பேக்கிங்",
+        titleEn: "Coir & Agro Products Packing Staff",
+        company: "Pollachi Green Exports",
+        category: "local",
+        district: "Coimbatore",
+        taluk: "Pollachi",
+        area: "Pollachi Bus Stand Road",
+        salary: "12,000 - 15,000",
+        salaryType: "month",
+        timing: "9:00 AM - 5:30 PM",
+        phone: "9842211016",
+        verified: true,
+        womenSafe: true,
+        dayShift: true,
+        busNear: true,
+        wfh: false,
+        descTa: "பொள்ளாச்சி மற்றும் சுற்றுவட்டாரப் பகுதி நபர்களுக்கு உடனடி முழு நேர வேலை.",
+        descEn: "Immediate full-time opening for Pollachi and nearby residents.",
+        createdAt: Date.now() - 200000
+      },
+      // 2 PENDING APPROVAL JOBS FOR OWNER TO TEST IMMEDIATELY
+      {
+        id: "job_pending_1",
+        status: "pending",
+        featured: false,
+        titleTa: "சூப்பர் மார்க்கெட் கேஷியர் (பெண்கள் மட்டும்)",
+        titleEn: "Supermarket Cashier (Women Only)",
+        company: "Anandham Super Market",
+        category: "women",
+        district: "Salem",
+        taluk: "Salem West",
+        area: "Fairlands",
+        salary: "12,500",
+        salaryType: "month",
+        timing: "9:30 AM - 6:30 PM",
+        phone: "9842299001",
+        verified: false,
+        womenSafe: true,
+        dayShift: true,
+        busNear: true,
+        wfh: false,
+        descTa: "பில்லிங் தெரிந்த பெண்கள் தேவை. பகல் ஷிப்ட் மட்டும். (Admin சரிபார்ப்பில் உள்ளது)",
+        descEn: "Women with basic billing knowledge needed. Day shift only.",
+        createdAt: Date.now() - 60000
+      },
+      {
+        id: "job_pending_2",
+        status: "pending",
+        featured: false,
+        titleTa: "பைக் டெலிவரி பார்ட்னர் (பகுதி நேரம்)",
+        titleEn: "Bike Delivery Partner (Part-Time)",
+        company: "Nellai Quick Express",
+        category: "parttime",
+        district: "Tirunelveli",
+        taluk: "Palayamkottai",
+        area: "Palayamkottai Bus Stand",
+        salary: "600",
+        salaryType: "day",
+        timing: "5:00 PM - 10:00 PM",
+        phone: "9842299002",
+        verified: false,
+        womenSafe: false,
+        dayShift: false,
+        busNear: true,
+        wfh: false,
+        descTa: "மாலை நேர பகுதி நேர வேலை. சொந்த இருசக்கர வாகனம் அவசியம்.",
+        descEn: "Evening part-time delivery role. Own two-wheeler required.",
+        createdAt: Date.now() - 30000
+      }
+    ];
+
+    // ==================== 4. APP STATE & FIREBASE SETUP ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'namma-velai-tn';
+
+    let state = {
+      lang: 'ta',
+      activeTab: 'jobs',
+      adminSubTab: 'pending',
+      isAdminAuthenticated: false,
+      selectedCategory: 'all',
+      selectedDistrict: 'All',
+      selectedTaluk: 'All',
+      expandedDistrictId: null,
+      quickFilters: { verified: false, dayShift: false, busNear: false, wfh: false },
+      jobs: [...SEED_JOBS],
+      applications: [],
+      profiles: [],
+      myAppliedJobIds: [],
+      settings: {
+        requireApproval: true,
+        allowPublicPosting: true,
+        supportPhone: "9876543210",
+        adminPin: "1234",
+        broadcastActive: true,
+        broadcastMessage: "வணக்கம்! நம்ம வேலை ஆப்பில் உங்கள் தாலுகா வாரியான Verified வேலைகளை உடனே தேடுங்கள்."
+      },
+      myProfile: {
+        id: "user_local_" + Math.floor(Math.random() * 100000),
+        name: "",
+        phone: "",
+        district: "Coimbatore",
+        taluk: "Pollachi",
+        edu: "12th Pass"
+      }
+    };
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          console.info("Firebase config not found; running in local in-memory mode.");
+          renderAll();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+        state.myProfile.id = currentUser.uid;
+        isFirebaseReady = true;
+
+        // Subscribe to Public Collections (RULE 1 & RULE 2 compliant: simple collection queries)
+        const jobsCol = collection(db, 'artifacts', appId, 'public', 'data', 'jobs');
+        onSnapshot(jobsCol, (snap) => {
+          if (snap.empty) {
+            // Seed initial jobs into Firestore
+            SEED_JOBS.forEach(j => setDoc(doc(jobsCol, j.id), j).catch(console.error));
+          } else {
+            state.jobs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderAll();
+          }
+        }, (err) => console.error("Jobs listener error:", err));
+
+        const appsCol = collection(db, 'artifacts', appId, 'public', 'data', 'applications');
+        onSnapshot(appsCol, (snap) => {
+          state.applications = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.myAppliedJobIds = state.applications.filter(a => a.userId === currentUser.uid).map(a => a.jobId);
+          renderAll();
+        }, (err) => console.error("Apps listener error:", err));
+
+        const profCol = collection(db, 'artifacts', appId, 'public', 'data', 'profiles');
+        onSnapshot(profCol, (snap) => {
+          state.profiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const mine = state.profiles.find(p => p.id === currentUser.uid);
+          if (mine) {
+            state.myProfile = { ...state.myProfile, ...mine };
+            syncProfileForm();
+          }
+          renderAll();
+        }, (err) => console.error("Profiles listener error:", err));
+
+        const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'app_config');
+        onSnapshot(settingsDoc, (snap) => {
+          if (snap.exists()) {
+            state.settings = { ...state.settings, ...snap.data() };
+          } else {
+            setDoc(settingsDoc, state.settings).catch(console.error);
+          }
+          renderAll();
+        }, (err) => console.error("Settings listener error:", err));
+
+      } catch (err) {
+        console.error("Firebase init failed, using in-memory fallback:", err);
+        renderAll();
+      }
+    }
+
+    // Firestore Helper Writers (with in-memory fallback)
+    async function dbSaveJob(job) {
+      const idx = state.jobs.findIndex(j => j.id === job.id);
+      if (idx >= 0) state.jobs[idx] = job;
+      else state.jobs.unshift(job);
+      renderAll();
+      if (isFirebaseReady && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'jobs', job.id), job);
+      }
+    }
+
+    async function dbDeleteJob(jobId) {
+      state.jobs = state.jobs.filter(j => j.id !== jobId);
+      renderAll();
+      if (isFirebaseReady && currentUser) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'jobs', jobId));
+      }
+    }
+
+    async function dbSaveApplication(appObj) {
+      state.applications.unshift(appObj);
+      if (!state.myAppliedJobIds.includes(appObj.jobId)) state.myAppliedJobIds.push(appObj.jobId);
+      renderAll();
+      if (isFirebaseReady && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'applications', appObj.id), appObj);
+      }
+    }
+
+    async function dbSaveProfile(profObj) {
+      const idx = state.profiles.findIndex(p => p.id === profObj.id);
+      if (idx >= 0) state.profiles[idx] = profObj;
+      else state.profiles.unshift(profObj);
+      renderAll();
+      if (isFirebaseReady && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profObj.id), profObj);
+      }
+    }
+
+    async function dbSaveSettings(newSettings) {
+      state.settings = { ...state.settings, ...newSettings };
+      renderAll();
+      if (isFirebaseReady && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'app_config'), state.settings);
+      }
+    }
+
+    // ==================== 5. LOCATION HELPERS ====================
+    function getDistrictLabel(distId) {
+      if (distId === 'All') return i18n[state.lang].allDistricts;
+      const found = TN_DISTRICTS.find(d => d.id === distId);
+      return found ? (state.lang === 'ta' ? found.ta : found.en) : distId;
+    }
+
+    function getTalukLabel(distId, talukId) {
+      if (!talukId || talukId === 'All') return i18n[state.lang].allTaluks;
+      const dist = TN_DISTRICTS.find(d => d.id === distId);
+      const found = dist ? dist.taluks.find(t => t.id === talukId) : null;
+      return found ? (state.lang === 'ta' ? found.ta : found.en) : talukId;
+    }
+
+    function getLocationButtonLabel() {
+      if (state.selectedDistrict === 'All') return i18n[state.lang].allDistricts;
+      const dLabel = getDistrictLabel(state.selectedDistrict);
+      if (state.selectedTaluk && state.selectedTaluk !== 'All') {
+        return `${dLabel} • ${getTalukLabel(state.selectedDistrict, state.selectedTaluk)}`;
+      }
+      return dLabel;
+    }
+
+    function populateDistrictDropdowns() {
+      const optionsHtml = TN_DISTRICTS.map(d => `<option value="${d.id}">${state.lang === 'ta' ? `${d.ta} (${d.en})` : `${d.en} (${d.ta})`}</option>`).join('');
+      ['pj-district', 'prof-district', 'edit-district'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value || (id === 'prof-district' ? state.myProfile.district : 'Coimbatore');
+        el.innerHTML = optionsHtml;
+        el.value = prev;
+      });
+      populateTalukDropdown('pj-district', 'pj-taluk');
+      populateTalukDropdown('prof-district', 'prof-taluk', state.myProfile.taluk);
+    }
+
+    function populateTalukDropdown(distSelectId, talukSelectId, preferredTalukId = null) {
+      const distEl = document.getElementById(distSelectId);
+      const talukEl = document.getElementById(talukSelectId);
+      if (!distEl || !talukEl) return;
+      const dist = TN_DISTRICTS.find(d => d.id === distEl.value);
+      if (!dist) { talukEl.innerHTML = ''; return; }
+      const prevVal = preferredTalukId || talukEl.value;
+      talukEl.innerHTML = dist.taluks.map(t => `<option value="${t.id}">${state.lang === 'ta' ? `${t.ta} (${t.en})` : `${t.en} (${t.ta})`}</option>`).join('');
+      if (prevVal && dist.taluks.some(t => t.id === prevVal)) talukEl.value = prevVal;
+    }
+
+    // ==================== 6. UI & NAVIGATION ====================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function applyTranslations() {
+      const dict = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+      document.getElementById('selected-location-label').textContent = getLocationButtonLabel();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ta' ? 'en' : 'ta';
+      document.documentElement.lang = state.lang;
+      document.getElementById('lang-label').textContent = state.lang === 'ta' ? 'English' : 'தமிழ்';
+      populateDistrictDropdowns();
+      applyTranslations();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['jobs', 'post', 'profile', 'admin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      ['jobs', 'post', 'profile'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          btn.className = `nav-btn flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 ${t === tab ? 'text-emerald-700 font-bold' : 'text-slate-400 font-semibold'}`;
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    // ==================== 7. RENDERING JOBS & BROADCAST ====================
+    function getCategoryBadge(cat) {
+      const dict = i18n[state.lang];
+      if (cat === 'women') return `<span class="text-[10px] font-bold bg-pink-50 text-pink-700 border border-pink-200 px-2 py-0.5 rounded-md">${dict.catWomen}</span>`;
+      if (cat === 'parttime') return `<span class="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md">${dict.catPartTime}</span>`;
+      return `<span class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${dict.catLocal}</span>`;
+    }
+
+    function renderBroadcast() {
+      const banner = document.getElementById('broadcast-banner');
+      if (state.settings.broadcastActive && state.settings.broadcastMessage.trim()) {
+        banner.classList.remove('hidden');
+        document.getElementById('broadcast-text').textContent = state.settings.broadcastMessage;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderPostTabVisibility() {
+      const allow = state.settings.allowPublicPosting || state.isAdminAuthenticated;
+      document.getElementById('public-posting-disabled-box').classList.toggle('hidden', allow);
+      document.getElementById('post-job-form').classList.toggle('hidden', !allow);
+      document.getElementById('approval-notice-banner').classList.toggle('hidden', !allow || !state.settings.requireApproval || state.isAdminAuthenticated);
+    }
+
+    function renderJobs() {
+      const searchQ = document.getElementById('search-input').value.trim().toLowerCase();
+      const liveJobs = state.jobs.filter(j => j.status === 'live');
+      const filtered = liveJobs.filter(j => {
+        if (state.selectedCategory !== 'all' && j.category !== state.selectedCategory) return false;
+        if (state.selectedDistrict !== 'All' && j.district !== state.selectedDistrict) return false;
+        if (state.selectedTaluk !== 'All' && j.taluk !== state.selectedTaluk) return false;
+        if (state.quickFilters.verified && !j.verified) return false;
+        if (state.quickFilters.dayShift && !j.dayShift) return false;
+        if (state.quickFilters.busNear && !j.busNear) return false;
+        if (state.quickFilters.wfh && !j.wfh) return false;
+        if (searchQ) {
+          const distObj = TN_DISTRICTS.find(d => d.id === j.district);
+          const talukObj = distObj ? distObj.taluks.find(t => t.id === j.taluk) : null;
+          const hay = `${j.titleTa} ${j.titleEn} ${j.company} ${j.area} ${j.district} ${j.taluk || ''} ${distObj ? distObj.ta + ' ' + distObj.en : ''} ${talukObj ? talukObj.ta + ' ' + talukObj.en : ''}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+
+      const dict = i18n[state.lang];
+      document.getElementById('jobs-count').textContent = `${filtered.length} ${dict.jobsAvailable}`;
+      const hasFilters = searchQ || state.selectedCategory !== 'all' || state.selectedDistrict !== 'All' || state.selectedTaluk !== 'All' || Object.values(state.quickFilters).some(Boolean);
+      document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasFilters);
+
+      const container = document.getElementById('jobs-list');
+      if (filtered.length === 0) {
+        const showDistFallback = state.selectedDistrict !== 'All' && state.selectedTaluk !== 'All';
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3">
+            <i data-lucide="map-pin-off" class="w-10 h-10 text-slate-300 mx-auto"></i>
+            <p class="text-sm font-bold text-slate-700">${dict.noJobsFound}</p>
+            ${showDistFallback ? `<button onclick="selectLocation('${state.selectedDistrict}', 'All')" class="w-full py-2.5 px-4 bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-sm">${dict.viewAllInDistrict} (${getDistrictLabel(state.selectedDistrict)})</button>` : ''}
+            <button onclick="resetFilters()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">${dict.resetFilters}</button>
+          </div>`;
+      } else {
+        container.innerHTML = filtered.map(job => {
+          const title = state.lang === 'ta' ? (job.titleTa || job.titleEn) : (job.titleEn || job.titleTa);
+          const loc = `${job.taluk ? getTalukLabel(job.district, job.taluk) + ', ' : ''}${getDistrictLabel(job.district)}`;
+          const unit = job.salaryType === 'day' ? dict.dayUnit : dict.monthUnit;
+          const isApplied = state.myAppliedJobIds.includes(job.id);
+
+          return `
+            <div class="bg-white rounded-2xl border ${job.featured ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/90'} shadow-sm p-4 space-y-3">
+              <div onclick="openJobModal('${job.id}')" class="cursor-pointer">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  ${job.featured ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md flex items-center gap-0.5"><i data-lucide="flame" class="w-3 h-3"></i> ${dict.featured}</span>` : ''}
+                  ${getCategoryBadge(job.category)}
+                  ${job.verified ? `<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-md flex items-center gap-0.5"><i data-lucide="badge-check" class="w-3 h-3"></i> ${dict.verified}</span>` : ''}
+                  ${job.wfh ? `<span class="text-[10px] font-bold bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded-md">${dict.wfhBadge}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${title}</h3>
+                <p class="text-xs font-semibold text-slate-500 mt-0.5">${job.company}</p>
+                <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                  <div class="flex items-center gap-1.5 truncate"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span class="truncate font-medium">${loc}</span></div>
+                  <div class="flex items-center gap-1.5 truncate"><i data-lucide="clock" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i><span class="truncate font-medium">${job.timing}</span></div>
+                </div>
+                <div class="mt-2 text-sm font-extrabold text-emerald-700">₹${job.salary} <span class="text-[11px] font-semibold text-slate-500">${unit}</span></div>
+              </div>
+
+              <!-- Action Buttons: 1-Tap Apply, Call, WhatsApp, Share -->
+              <div class="pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
+                <button onclick="applyForJob('${job.id}')" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1 ${isApplied ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'}">
+                  <i data-lucide="${isApplied ? 'check-circle-2' : 'zap'}" class="w-3.5 h-3.5"></i>
+                  <span>${isApplied ? dict.btnApplied : dict.btnApply}</span>
+                </button>
+                <a href="tel:${job.phone}" class="p-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition" title="${dict.btnCall}">
+                  <i data-lucide="phone" class="w-4 h-4"></i>
+                </a>
+                <a href="https://wa.me/91${job.phone}?text=${encodeURIComponent('வணக்கம், நம்ம வேலை ஆப்பில் உங்கள் ' + title + ' வேலை விளம்பரத்தைப் பார்த்தேன்.')}" target="_blank" class="p-2 rounded-xl bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 transition" title="${dict.btnWhatsApp}">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </a>
+                <button onclick="shareJobWhatsApp('${job.id}')" class="p-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition" title="${dict.btnShare}">
+                  <i data-lucide="share-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== 8. JOB ACTIONS (APPLY, SHARE, DETAIL, POST) ====================
+    function applyForJob(jobId) {
+      if (state.myAppliedJobIds.includes(jobId)) {
+        showToast(i18n[state.lang].btnApplied);
+        return;
+      }
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      const appObj = {
+        id: "app_" + Date.now(),
+        jobId: job.id,
+        jobTitle: job.titleTa || job.titleEn,
+        company: job.company,
+        userId: state.myProfile.id,
+        applicantName: state.myProfile.name || "Guest Applicant",
+        applicantPhone: state.myProfile.phone || "Not provided",
+        district: state.myProfile.district,
+        taluk: state.myProfile.taluk,
+        edu: state.myProfile.edu,
+        createdAt: Date.now()
+      };
+      dbSaveApplication(appObj);
+      showToast(i18n[state.lang].toastApplied);
+    }
+
+    function shareJobWhatsApp(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      const title = state.lang === 'ta' ? (job.titleTa || job.titleEn) : (job.titleEn || job.titleTa);
+      const loc = `${job.taluk ? getTalukLabel(job.district, job.taluk) + ', ' : ''}${getDistrictLabel(job.district)}`;
+      const text = `📢 *நம்ம வேலை வாய்ப்பு*\n\n🔹 வேலை: ${title}\n🏢 நிறுவனம்: ${job.company}\n📍 இடம்: ${loc}\n💰 சம்பளம்: ₹${job.salary}\n📞 தொடர்புக்கு: ${job.phone}\n\nதேவைப்படும் நண்பர்களுக்கு பகிரவும்!`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function openJobModal(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      const dict = i18n[state.lang];
+      const title = state.lang === 'ta' ? (job.titleTa || job.titleEn) : (job.titleEn || job.titleTa);
+      const desc = state.lang === 'ta' ? (job.descTa || job.descEn) : (job.descEn || job.descTa);
+      const fullLoc = [job.area, getTalukLabel(job.district, job.taluk), getDistrictLabel(job.district)].filter(Boolean).join(', ');
+      const unit = job.salaryType === 'day' ? dict.dayUnit : dict.monthUnit;
+      const isApplied = state.myAppliedJobIds.includes(job.id);
+
+      document.getElementById('job-modal-body').innerHTML = `
+        <div>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            ${getCategoryBadge(job.category)}
+            ${job.verified ? `<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">${dict.verified}</span>` : ''}
+            ${job.womenSafe ? `<span class="text-[10px] font-bold bg-pink-50 text-pink-700 border border-pink-200 px-2 py-0.5 rounded-md">${dict.womenSafe}</span>` : ''}
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900">${title}</h2>
+          <p class="text-sm font-semibold text-slate-500">${job.company}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs">
+          <div><span class="text-slate-400 font-semibold block">Salary</span><span class="font-extrabold text-emerald-700 text-sm">₹${job.salary} ${unit}</span></div>
+          <div><span class="text-slate-400 font-semibold block">Timing</span><span class="font-bold text-slate-800">${job.timing}</span></div>
+          <div class="col-span-2"><span class="text-slate-400 font-semibold block">Location</span><span class="font-bold text-slate-800">${fullLoc}</span></div>
+        </div>
+        <p class="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-100">${desc || '-'}</p>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="applyForJob('${job.id}'); closeJobModal();" class="col-span-2 py-3 rounded-xl font-extrabold text-sm ${isApplied ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 text-white shadow'}">${isApplied ? dict.btnApplied : dict.btnApply}</button>
+          <a href="tel:${job.phone}" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold text-center">📞 ${dict.btnCall}</a>
+          <a href="https://wa.me/91${job.phone}" target="_blank" class="py-2.5 rounded-xl bg-green-600 text-white text-xs font-bold text-center">💬 ${dict.btnWhatsApp}</a>
+        </div>`;
+      document.getElementById('job-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeJobModal() { document.getElementById('job-modal').classList.add('hidden'); }
+
+    function handlePostJob(e) {
+      e.preventDefault();
+      const title = document.getElementById('pj-title').value.trim();
+      const company = document.getElementById('pj-company').value.trim();
+      const needsApproval = state.settings.requireApproval && !state.isAdminAuthenticated;
+
+      const newJob = {
+        id: "job_" + Date.now(),
+        status: needsApproval ? "pending" : "live",
+        featured: false,
+        titleTa: title,
+        titleEn: title,
+        company,
+        category: document.getElementById('pj-category').value,
+        district: document.getElementById('pj-district').value,
+        taluk: document.getElementById('pj-taluk').value,
+        area: document.getElementById('pj-area').value.trim(),
+        salary: document.getElementById('pj-salary').value.trim(),
+        salaryType: document.getElementById('pj-salary-type').value,
+        timing: document.getElementById('pj-timing').value.trim(),
+        phone: document.getElementById('pj-phone').value.trim(),
+        descTa: document.getElementById('pj-desc').value.trim() || `${company} நிறுவனத்தில் உடனடி வேலை வாய்ப்பு.`,
+        descEn: document.getElementById('pj-desc').value.trim() || `Immediate opening at ${company}.`,
+        verified: state.isAdminAuthenticated,
+        womenSafe: document.getElementById('pj-women-safe').checked,
+        dayShift: document.getElementById('pj-day-shift').checked,
+        busNear: document.getElementById('pj-bus-near').checked,
+        wfh: document.getElementById('pj-wfh').checked,
+        createdAt: Date.now()
+      };
+
+      dbSaveJob(newJob);
+      document.getElementById('post-job-form').reset();
+      populateTalukDropdown('pj-district', 'pj-taluk');
+      showToast(needsApproval ? i18n[state.lang].toastPostedPending : i18n[state.lang].toastPostedLive);
+      switchTab('jobs');
+    }
+
+    // ==================== 9. PROFILE LOGIC ====================
+    function syncProfileForm() {
+      document.getElementById('prof-name').value = state.myProfile.name || '';
+      document.getElementById('prof-phone').value = state.myProfile.phone || '';
+      document.getElementById('prof-edu').value = state.myProfile.edu || '12th Pass';
+      document.getElementById('prof-district').value = state.myProfile.district || 'Coimbatore';
+      populateTalukDropdown('prof-district', 'prof-taluk', state.myProfile.taluk);
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      state.myProfile = {
+        ...state.myProfile,
+        name: document.getElementById('prof-name').value.trim(),
+        phone: document.getElementById('prof-phone').value.trim(),
+        district: document.getElementById('prof-district').value,
+        taluk: document.getElementById('prof-taluk').value,
+        edu: document.getElementById('prof-edu').value,
+        updatedAt: Date.now()
+      };
+      dbSaveProfile(state.myProfile);
+      showToast(i18n[state.lang].toastProfileSaved);
+    }
+
+    function renderProfileTab() {
+      const name = state.myProfile.name || (state.lang === 'ta' ? 'உங்கள் பெயர்' : 'Your Name');
+      document.getElementById('card-name').textContent = name;
+      document.getElementById('card-avatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('card-meta').textContent = `${getTalukLabel(state.myProfile.district, state.myProfile.taluk)}, ${getDistrictLabel(state.myProfile.district)} • ${state.myProfile.edu}`;
+      document.getElementById('card-applied-count').textContent = state.myAppliedJobIds.length;
+
+      const listEl = document.getElementById('my-applied-list');
+      const appliedJobs = state.jobs.filter(j => state.myAppliedJobIds.includes(j.id));
+      if (appliedJobs.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 bg-white border border-slate-200 rounded-xl p-4 text-center">${state.lang === 'ta' ? 'இன்னும் எந்த வேலைக்கும் விண்ணப்பிக்கவில்லை.' : 'No jobs applied yet.'}</p>`;
+      } else {
+        listEl.innerHTML = appliedJobs.map(j => `
+          <div onclick="openJobModal('${j.id}')" class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${state.lang === 'ta' ? j.titleTa : j.titleEn}</p>
+              <p class="text-[11px] text-slate-500">${j.company} • ₹${j.salary}</p>
+            </div>
+            <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg shrink-0">Applied</span>
+          </div>`).join('');
+      }
+    }
+
+    function contactAdminSupport() {
+      const phone = state.settings.supportPhone || '9876543210';
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent('வணக்கம், நம்ம வேலை ஆப் தொடர்பாக உதவி தேவை.')}`, '_blank');
+    }
+
+    // ==================== 10. LOCATION PICKER MODAL ====================
+    function openLocationModal() {
+      document.getElementById('loc-search-input').value = '';
+      state.expandedDistrictId = state.selectedDistrict !== 'All' ? state.selectedDistrict : null;
+      renderLocationList();
+      document.getElementById('location-modal').classList.remove('hidden');
+    }
+    function closeLocationModal() { document.getElementById('location-modal').classList.add('hidden'); }
+    function selectLocation(distId, talukId = 'All') {
+      state.selectedDistrict = distId;
+      state.selectedTaluk = talukId;
+      document.getElementById('selected-location-label').textContent = getLocationButtonLabel();
+      closeLocationModal();
+      renderJobs();
+    }
+    function toggleDistrictAccordion(distId) {
+      state.expandedDistrictId = state.expandedDistrictId === distId ? null : distId;
+      renderLocationList();
+    }
+
+    function renderLocationList() {
+      const query = document.getElementById('loc-search-input').value.trim().toLowerCase();
+      const dict = i18n[state.lang];
+      const allBtn = document.getElementById('loc-opt-all');
+      allBtn.className = state.selectedDistrict === 'All'
+        ? 'w-full px-3.5 py-2.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-900 text-left text-xs font-bold flex items-center justify-between'
+        : 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-left text-xs font-bold flex items-center justify-between';
+      allBtn.querySelector('.loc-check').classList.toggle('hidden', state.selectedDistrict !== 'All');
+
+      const popSection = document.getElementById('popular-cities-section');
+      popSection.classList.toggle('hidden', query.length > 0);
+      if (!query) {
+        document.getElementById('popular-cities-chips').innerHTML = POPULAR_CITIES.map(c => `
+          <button onclick="selectLocation('${c.id}', 'All')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${state.selectedDistrict === c.id && state.selectedTaluk === 'All' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${state.lang === 'ta' ? c.ta : c.en}</button>`).join('');
+      }
+
+      const talukSec = document.getElementById('taluk-search-results-section');
+      const talukList = document.getElementById('taluk-search-results-list');
+      if (query) {
+        const matched = [];
+        TN_DISTRICTS.forEach(d => d.taluks.forEach(t => {
+          if (t.en.toLowerCase().includes(query) || t.ta.toLowerCase().includes(query)) matched.push({ d, t });
+        }));
+        talukSec.classList.toggle('hidden', matched.length === 0);
+        talukList.innerHTML = matched.map(({ d, t }) => `
+          <button onclick="selectLocation('${d.id}', '${t.id}')" class="w-full px-3 py-2 rounded-xl border border-emerald-100 bg-emerald-50/40 text-left flex items-center justify-between">
+            <div><p class="text-xs font-bold text-slate-900">${state.lang === 'ta' ? t.ta : t.en}</p><p class="text-[11px] text-emerald-700 font-semibold">${state.lang === 'ta' ? d.ta : d.en}</p></div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-500"></i>
+          </button>`).join('');
+      } else {
+        talukSec.classList.add('hidden');
+      }
+
+      const filteredDistricts = TN_DISTRICTS.filter(d => !query || d.en.toLowerCase().includes(query) || d.ta.toLowerCase().includes(query));
+      document.getElementById('all-districts-list').innerHTML = filteredDistricts.map(d => {
+        const isExp = state.expandedDistrictId === d.id;
+        const primary = state.lang === 'ta' ? d.ta : d.en;
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <button onclick="toggleDistrictAccordion('${d.id}')" class="w-full px-3.5 py-2.5 text-left flex items-center justify-between">
+              <div><p class="text-xs font-bold text-slate-800">${primary}</p><p class="text-[11px] text-slate-500">${state.lang === 'ta' ? d.en : d.ta} • ${d.taluks.length} Taluks</p></div>
+              <i data-lucide="${isExp ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
+            </button>
+            ${isExp ? `<div class="px-3 pb-3 pt-1 border-t border-slate-100 bg-slate-50 flex flex-wrap gap-1.5">
+              <button onclick="selectLocation('${d.id}', 'All')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">${dict.allTaluks}</button>
+              ${d.taluks.map(t => `<button onclick="selectLocation('${d.id}', '${t.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700">${state.lang === 'ta' ? t.ta : t.en}</button>`).join('')}
+            </div>` : ''}
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ==================== 11. FILTERS ====================
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      ['all', 'local', 'parttime', 'women'].forEach(c => {
+        const el = document.getElementById(`cat-${c}`);
+        if (c === cat) el.className = 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-xs transition';
+        else if (c === 'women') el.className = 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200 transition';
+        else el.className = 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 transition';
+      });
+      renderJobs();
+    }
+
+    function toggleQuickFilter(key) {
+      state.quickFilters[key] = !state.quickFilters[key];
+      const el = document.getElementById(`qf-${key}`);
+      el.className = state.quickFilters[key]
+        ? 'qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-500 bg-emerald-50 text-emerald-800 flex items-center gap-1 transition'
+        : 'qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 flex items-center gap-1 transition';
+      renderJobs();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      state.selectedCategory = 'all';
+      state.selectedDistrict = 'All';
+      state.selectedTaluk = 'All';
+      state.quickFilters = { verified: false, dayShift: false, busNear: false, wfh: false };
+      ['verified', 'dayShift', 'busNear', 'wfh'].forEach(k => {
+        document.getElementById(`qf-${k}`).className = 'qf-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 flex items-center gap-1 transition';
+      });
+      selectCategory('all');
+      document.getElementById('selected-location-label').textContent = getLocationButtonLabel();
+      renderJobs();
+    }
+
+    // ==================== 12. OWNER / ADMIN CONTROL PANEL LOGIC ====================
+    function openAdminAccess() {
+      if (state.isAdminAuthenticated) {
+        switchTab('admin');
+        return;
+      }
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-error').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    }
+
+    function closeAdminLoginModal() { document.getElementById('admin-login-modal').classList.add('hidden'); }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === state.settings.adminPin) {
+        state.isAdminAuthenticated = true;
+        closeAdminLoginModal();
+        switchTab('admin');
+        showToast("Admin Panel Unlocked!");
+      } else {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminAuthenticated = false;
+      switchTab('jobs');
+      showToast("Admin Logged Out");
+    }
+
+    function switchAdminSubTab(sub) {
+      state.adminSubTab = sub;
+      ['pending', 'manage', 'apps', 'broadcast', 'settings'].forEach(s => {
+        document.getElementById(`admin-sec-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`asub-${s}`);
+        btn.className = s === sub
+          ? 'asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white'
+          : 'asub-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      });
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const liveJobs = state.jobs.filter(j => j.status === 'live');
+      const pendingJobs = state.jobs.filter(j => j.status === 'pending');
+
+      // Header pending badge
+      const dot = document.getElementById('pending-badge-dot');
+      dot.textContent = pendingJobs.length;
+      dot.classList.toggle('hidden', pendingJobs.length === 0);
+
+      if (!state.isAdminAuthenticated) return;
+
+      document.getElementById('stat-live-jobs').textContent = liveJobs.length;
+      document.getElementById('stat-pending-jobs').textContent = pendingJobs.length;
+      document.getElementById('stat-applications').textContent = state.applications.length;
+      document.getElementById('stat-profiles').textContent = state.profiles.length;
+      document.getElementById('asub-pending-count').textContent = pendingJobs.length;
+
+      // 1. Pending Queue
+      const pendEl = document.getElementById('admin-sec-pending');
+      if (pendingJobs.length === 0) {
+        pendEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-bold text-slate-500">அனுமதிக்குக் காத்திருக்கும் வேலைகள் எதுவும் இல்லை (All clear!)</div>`;
+      } else {
+        pendEl.innerHTML = pendingJobs.map(j => `
+          <div class="bg-white rounded-2xl border border-amber-200 p-3.5 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">PENDING APPROVAL</span>
+                <h4 class="text-sm font-extrabold text-slate-900 mt-1">${j.titleTa || j.titleEn}</h4>
+                <p class="text-xs text-slate-500 font-semibold">${j.company} • ${getTalukLabel(j.district, j.taluk)}, ${getDistrictLabel(j.district)}</p>
+                <p class="text-xs font-bold text-emerald-700 mt-0.5">₹${j.salary} • 📞 ${j.phone}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+              <button onclick="adminApproveJob('${j.id}', false)" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Approve Live</button>
+              <button onclick="adminApproveJob('${j.id}', true)" class="py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Approve + Verified</button>
+              <button onclick="openAdminEditModal('${j.id}')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Edit</button>
+              <button onclick="adminDeleteJob('${j.id}')" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Reject / Delete</button>
+            </div>
+          </div>`).join('');
+      }
+
+      // 2. Manage All Live Jobs
+      const manageEl = document.getElementById('admin-sec-manage');
+      manageEl.innerHTML = liveJobs.map(j => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">${j.titleTa || j.titleEn}</h4>
+              <p class="text-xs text-slate-500">${j.company} • ${getTalukLabel(j.district, j.taluk)}, ${getDistrictLabel(j.district)}</p>
+            </div>
+            ${j.featured ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Pinned</span>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+            <button onclick="adminToggleFeatured('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${j.featured ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${j.featured ? 'Unpin Urgent' : 'Pin Urgent'}</button>
+            <button onclick="adminToggleVerified('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${j.verified ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${j.verified ? 'Verified ✓' : 'Mark Verified'}</button>
+            <button onclick="openAdminEditModal('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Edit</button>
+            <button onclick="adminDeleteJob('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700">Delete</button>
+          </div>
+        </div>`).join('');
+
+      // 3. Applications & Profiles
+      const appsEl = document.getElementById('admin-apps-list');
+      appsEl.innerHTML = state.applications.length === 0
+        ? `<p class="text-xs text-slate-400 bg-white rounded-xl p-4 text-center border border-slate-200">இன்னும் விண்ணப்பங்கள் வரவில்லை.</p>`
+        : state.applications.map(a => `
+          <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${a.applicantName} (${a.edu || '-'})</p>
+              <p class="text-[11px] text-emerald-700 font-bold truncate">${a.jobTitle}</p>
+              <p class="text-[11px] text-slate-500">${getTalukLabel(a.district, a.taluk)}, ${getDistrictLabel(a.district)} • ${a.applicantPhone}</p>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <a href="tel:${a.applicantPhone}" class="p-2 rounded-lg bg-blue-50 text-blue-700"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>
+              <a href="https://wa.me/91${a.applicantPhone}" target="_blank" class="p-2 rounded-lg bg-green-50 text-green-700"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></a>
+            </div>
+          </div>`).join('');
+
+      const profEl = document.getElementById('admin-profiles-list');
+      profEl.innerHTML = state.profiles.length === 0
+        ? `<p class="text-xs text-slate-400 bg-white rounded-xl p-4 text-center border border-slate-200">பதிவு செய்யப்பட்ட சுயவிவரங்கள் இல்லை.</p>`
+        : state.profiles.map(p => `
+          <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">${p.name || 'Unnamed'}</p>
+              <p class="text-[11px] text-slate-500">${getTalukLabel(p.district, p.taluk)}, ${getDistrictLabel(p.district)} • ${p.edu} • ${p.phone}</p>
+            </div>
+            <a href="tel:${p.phone}" class="p-2 rounded-lg bg-slate-100 text-slate-700"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>
+          </div>`).join('');
+
+      // 4. Sync Broadcast & Control Settings inputs
+      document.getElementById('admin-broadcast-active').checked = !!state.settings.broadcastActive;
+      document.getElementById('admin-broadcast-msg').value = state.settings.broadcastMessage || '';
+      document.getElementById('set-require-approval').checked = !!state.settings.requireApproval;
+      document.getElementById('set-allow-public-post').checked = !!state.settings.allowPublicPosting;
+      document.getElementById('set-support-phone').value = state.settings.supportPhone || '';
+      document.getElementById('set-admin-pin').value = '';
+
+      lucide.createIcons();
+    }
+
+    function adminApproveJob(jobId, withVerified) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      dbSaveJob({ ...job, status: 'live', verified: withVerified ? true : job.verified });
+      showToast(withVerified ? "Approved with Verified Badge!" : "Job Approved & Published Live!");
+    }
+
+    function adminToggleFeatured(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      dbSaveJob({ ...job, featured: !job.featured });
+      showToast(job.featured ? "Unpinned from top" : "Pinned as Urgent / Featured!");
+    }
+
+    function adminToggleVerified(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      dbSaveJob({ ...job, verified: !job.verified });
+    }
+
+    function adminDeleteJob(jobId) {
+      dbDeleteJob(jobId);
+      showToast("Job deleted.");
+    }
+
+    function openAdminEditModal(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      document.getElementById('edit-job-id').value = job.id;
+      document.getElementById('edit-title').value = job.titleTa || job.titleEn;
+      document.getElementById('edit-company').value = job.company;
+      document.getElementById('edit-category').value = job.category;
+      document.getElementById('edit-salary').value = job.salary;
+      document.getElementById('edit-district').value = job.district;
+      populateTalukDropdown('edit-district', 'edit-taluk', job.taluk);
+      document.getElementById('edit-phone').value = job.phone;
+      document.getElementById('edit-timing').value = job.timing;
+      document.getElementById('edit-desc').value = job.descTa || job.descEn || '';
+      document.getElementById('admin-edit-modal').classList.remove('hidden');
+    }
+
+    function closeAdminEditModal() { document.getElementById('admin-edit-modal').classList.add('hidden'); }
+
+    function saveAdminEditedJob(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-job-id').value;
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      const newTitle = document.getElementById('edit-title').value.trim();
+      const newDesc = document.getElementById('edit-desc').value.trim();
+      dbSaveJob({
+        ...job,
+        titleTa: newTitle,
+        titleEn: newTitle,
+        company: document.getElementById('edit-company').value.trim(),
+        category: document.getElementById('edit-category').value,
+        salary: document.getElementById('edit-salary').value.trim(),
+        district: document.getElementById('edit-district').value,
+        taluk: document.getElementById('edit-taluk').value,
+        phone: document.getElementById('edit-phone').value.trim(),
+        timing: document.getElementById('edit-timing').value.trim(),
+        descTa: newDesc,
+        descEn: newDesc
+      });
+      closeAdminEditModal();
+      showToast("Job updated successfully!");
+    }
+
+    function saveBroadcastSettings() {
+      dbSaveSettings({
+        broadcastActive: document.getElementById('admin-broadcast-active').checked,
+        broadcastMessage: document.getElementById('admin-broadcast-msg').value.trim()
+      });
+      showToast("Broadcast banner updated!");
+    }
+
+    function saveAdminControlSettings() {
+      const newPin = document.getElementById('set-admin-pin').value.trim();
+      const updates = {
+        requireApproval: document.getElementById('set-require-approval').checked,
+        allowPublicPosting: document.getElementById('set-allow-public-post').checked,
+        supportPhone: document.getElementById('set-support-phone').value.trim() || state.settings.supportPhone
+      };
+      if (newPin.length >= 4) updates.adminPin = newPin;
+      dbSaveSettings(updates);
+      document.getElementById('set-admin-pin').value = '';
+      showToast("Control settings saved!");
+    }
+
+    function renderAll() {
+      renderBroadcast();
+      renderPostTabVisibility();
+      renderJobs();
+      renderProfileTab();
+      renderAdminPanel();
+    }
+
+    // Expose functions globally for inline onclick handlers
+    Object.assign(window, {
+      toggleLanguage, switchTab, openLocationModal, closeLocationModal, selectLocation,
+      toggleDistrictAccordion, renderLocationList, selectCategory, toggleQuickFilter,
+      resetFilters, renderJobs, openJobModal, closeJobModal, applyForJob, shareJobWhatsApp,
+      handlePostJob, handleSaveProfile, populateTalukDropdown, contactAdminSupport,
+      openAdminAccess, closeAdminLoginModal, verifyAdminPin, logoutAdmin, switchAdminSubTab,
+      adminApproveJob, adminToggleFeatured, adminToggleVerified, adminDeleteJob,
+      openAdminEditModal, closeAdminEditModal, saveAdminEditedJob,
+      saveBroadcastSettings, saveAdminControlSettings
+    });
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDistrictDropdowns();
+      applyTranslations();
+      initFirebase();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

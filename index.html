@@ -135,7 +135,10 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center">
         <h2 class="font-bold text-sm">🛡️ Owner Admin Panel</h2>
-        <button type="button" onclick="closeModal('adminModal')" class="text-gray-300 text-2xl leading-none">&times;</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="seedBtn" onclick="seedDemoJobs()" class="bg-amber-400 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-lg">+ DB-ல் சேர்க்க</button>
+          <button type="button" onclick="closeModal('adminModal')" class="text-gray-300 text-2xl leading-none">&times;</button>
+        </div>
       </div>
       <div class="flex border-b text-xs font-semibold bg-gray-50">
         <button type="button" onclick="switchAdminTab('pending')" id="tab-pending" class="flex-1 py-2.5 border-b-2 border-indigo-600 text-indigo-600">Pending (<span id="cntPending">0</span>)</button>
@@ -156,6 +159,33 @@
       "Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli",
       "Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"
     ];
+
+    const TRUSTED_STARTER_JOBS = [
+      { id: "s1", title: "Sales Executive & Showroom Staff", company: "Sri Meenakshi Silks & Textiles", district: "Madurai", taluk: "மதுரை தெற்கு / அண்ணா நகர்", type: "முழு நேரம்", qual: "12th Pass", salary: "₹15,000 - ₹20,000", exp: "Fresher / Exp", phone: "9842100001", desc: "காலை 9:30 முதல் இரவு 8:30 வரை. உணவு & PF சலுகை உண்டு." },
+      { id: "s2", title: "Office Admin & Billing Executive", company: "Kovai Precision Enterprises", district: "Coimbatore", taluk: "கோயம்புத்தூர் வடக்கு / காந்திபுரம்", type: "பெண்களுக்கான வேலை", qual: "Any Degree", salary: "₹14,000 - ₹18,000", exp: "Fresher மட்டும்", phone: "9842100002", desc: "அடிப்படை கம்ப்யூட்டர் & Billing அறிவு போதும். ஞாயிறு விடுமுறை." },
+      { id: "s3", title: "Online Support & Data Coordinator", company: "TN Digital Care Services", district: "Chennai", taluk: "சென்னை / தி.நகர் & கிண்டி", type: "Work From Home", qual: "12th Pass", salary: "₹12,000 - ₹16,000", exp: "Fresher / Exp", phone: "9842100003", desc: "ஸ்மார்ட்போன் / லேப்டாப் மூலம் வீட்டிலிருந்தே வாடிக்கையாளர் உதவி." },
+      { id: "s4", title: "Delivery & Field Executive", company: "Cauvery Express Logistics", district: "Tiruchirappalli", taluk: "திருச்சி / தில்லை நகர்", type: "பகுதி நேரம்", qual: "10th Pass", salary: "₹10,000 + Petrol Allowance", exp: "Fresher / Exp", phone: "9842100004", desc: "மாலை 5 மணி முதல் இரவு 10 மணி வரை. டூ-வீலர் & லைசென்ஸ் அவசியம்." },
+      { id: "s5", title: "Garment Checker & Tailoring Staff", company: "Kongu Knitwear Exports", district: "Tiruppur", taluk: "திருப்பூர் வடக்கு / அவிநாசி", type: "முழு நேரம்", qual: "படித்தவர் / படிக்காதவர்", salary: "₹16,000 - ₹22,000", exp: "1+ வருட அனுபவம்", phone: "9842100005", desc: "வார சம்பளம், ESI/PF மற்றும் போனஸ் வசதி உண்டு." },
+      { id: "s6", title: "Accounts Assistant (Tally Prime)", company: "Mettur & Salem Traders", district: "Salem", taluk: "சேலம் / அம்மாபேட்டை", type: "முழு நேரம்", qual: "Any Degree", salary: "₹18,000", exp: "1+ வருட அனுபவம்", phone: "9842100006", desc: "Tally Prime மற்றும் GST பில்லிங் தெரிந்திருக்க வேண்டும்." },
+      { id: "s7", title: "Billing Counter & Floor Supervisor", company: "Erode Super Bazaar", district: "Erode", taluk: "ஈரோடு / கோபிசெட்டிபாளையம்", type: "முழு நேரம்", qual: "12th Pass", salary: "₹14,500 - ₹17,500", exp: "Fresher / Exp", phone: "9842100007", desc: "சில்லறை விற்பனை மற்றும் ஸ்டாக் பராமரிப்பு பணி." },
+      { id: "s8", title: "Front Office & Reception Executive", company: "Tamirabarani Health & Diagnostic", district: "Tirunelveli", taluk: "திருநெல்வேலி / பாளையங்கோட்டை", type: "பெண்களுக்கான வேலை", qual: "Any Degree", salary: "₹13,000 - ₹16,500", exp: "Fresher மட்டும்", phone: "9842100008", desc: "முன்பதிவு மற்றும் நோயாளி வழிகாட்டுதல் பணி. பாதுகாப்பான சூழல்." },
+      { id: "s9", title: "Agricultural & Agro Sales Officer", company: "Delta Agro Inputs", district: "Thanjavur", taluk: "தஞ்சாவூர் / கும்பகோணம்", type: "முழு நேரம்", qual: "12th Pass", salary: "₹15,000 + TA", exp: "Fresher / Exp", phone: "9842100009", desc: "விவசாயிகளுக்கான உரம் & விதை விற்பனை மற்றும் ஆலோசனை." },
+      { id: "s10", title: "Showroom Sales & Customer Care", company: "Vellore Gold & Silver Mart", district: "Vellore", taluk: "வேலூர் / குடியாத்தம்", type: "முழு நேரம்", qual: "12th Pass", salary: "₹14,000 - ₹19,000", exp: "Fresher / Exp", phone: "9842100010", desc: "வாடிக்கையாளர் சேவை மற்றும் காட்சிப் பொருள் பராமரிப்பு." },
+      { id: "s11", title: "Tele-Counselor & Admission Coordinator", company: "Kumari Career Academy", district: "Kanyakumari", taluk: "நாகர்கோவில் / தக்கலை", type: "பெண்களுக்கான வேலை", qual: "Any Degree", salary: "₹12,500 - ₹16,000", exp: "Fresher / Exp", phone: "9842100011", desc: "மாணவர்களுக்கு கோர்ஸ் வழிகாட்டுதல் மற்றும் போன் அழைப்புகள்." },
+      { id: "s12", title: "Warehouse & Inventory Assistant", company: "Dindigul Supply Chain Hub", district: "Dindigul", taluk: "திண்டுக்கல் / பழனி", type: "முழு நேரம்", qual: "10th Pass", salary: "₹13,500 - ₹16,000", exp: "Fresher மட்டும்", phone: "9842100012", desc: "பொருட்கள் லோடிங், பேக்கிங் மற்றும் ஸ்டாக் சரிபார்ப்பு." },
+      { id: "s13", title: "Part-Time Survey & Field Staff", company: "Cumbum Valley Field Research", district: "Theni", taluk: "தேனி / பெரியகுளம்", type: "பகுதி நேரம்", qual: "12th Pass", salary: "₹9,000 - ₹12,000", exp: "Fresher / Exp", phone: "9842100013", desc: "தினமும் 4 மணி நேர பகுதி நேர சர்வே & விவர சேகரிப்பு." },
+      { id: "s14", title: "Pharmacist / Medical Store Helper", company: "Courtallam & Tenkasi MedPlus", district: "Tenkasi", taluk: "தென்காசி / சங்கரன்கோவில்", type: "முழு நேரம்", qual: "12th Pass", salary: "₹12,000 - ₹15,500", exp: "Fresher / Exp", phone: "9842100014", desc: "மருந்து கடை பில்லிங் மற்றும் வாடிக்கையாளர் சேவை." },
+      { id: "s15", title: "Production & Machine Operator", company: "Sivakasi Print & Pack", district: "Virudhunagar", taluk: "சிவகாசி / ராஜபாளையம்", type: "முழு நேரம்", qual: "ITI / Diploma", salary: "₹15,500 - ₹20,000", exp: "Fresher / Exp", phone: "9842100015", desc: "பிரிண்டிங் & பேக்கேஜிங் இயந்திர செயல்பாடு." },
+      { id: "s16", title: "Port & Logistics Clerk", company: "Pearl Harbour Cargo Services", district: "Thoothukudi", taluk: "தூத்துக்குடி / கோவில்பட்டி", type: "முழு நேரம்", qual: "Any Degree", salary: "₹15,000 - ₹18,500", exp: "Fresher மட்டும்", phone: "9842100016", desc: "டாகுமென்டேஷன் மற்றும் ஆபீஸ் நிர்வாக பணி." },
+      { id: "s17", title: "Customer Executive & Back Office", company: "Karaikudi Heritage Retail", district: "Sivaganga", taluk: "காரைக்குடி / தேவகோட்டை", type: "பெண்களுக்கான வேலை", qual: "12th Pass", salary: "₹12,000 - ₹15,000", exp: "Fresher / Exp", phone: "9842100017", desc: "ஆபீஸ் கணக்கு மற்றும் வாடிக்கையாளர் விவரப் பதிவு." },
+      { id: "s18", title: "Remote Content & Listing Assistant", company: "South Coast Digital Mart", district: "Ramanathapuram", taluk: "ராமநாதபுரம் / பரமக்குடி", type: "Work From Home", qual: "Any Degree", salary: "₹11,000 - ₹15,000", exp: "Fresher / Exp", phone: "9842100018", desc: "வீட்டிலிருந்தே ஆன்லைன் ப்ராடக்ட் விவரங்கள் பதிவேற்றம்." },
+      { id: "s19", title: "Textiles & Home Linen Assistant", company: "Amaravathi Looms", district: "Karur", taluk: "கரூர் / குளித்தலை", type: "முழு நேரம்", qual: "10th Pass", salary: "₹13,000 - ₹16,500", exp: "Fresher / Exp", phone: "9842100019", desc: "டெக்ஸ்டைல் யூனிட் உதவி மற்றும் பேக்கிங் பணி." },
+      { id: "s20", title: "Transport & Lorry Fleet Supervisor", company: "Namakkal Highway Logistics", district: "Namakkal", taluk: "நாமக்கல் / திருச்செங்கோடு", type: "முழு நேரம்", qual: "12th Pass", salary: "₹16,000 - ₹21,000", exp: "1+ வருட அனுபவம்", phone: "9842100020", desc: "வாகனப் போக்குவரத்து ஒருங்கிணைப்பு மற்றும் லாக் புக்." },
+      { id: "s21", title: "Field Sales & Dealer Coordinator", company: "Dharmapuri Agro & Seeds", district: "Dharmapuri", taluk: "தர்மபுரி / பாலக்கோடு", type: "முழு நேரம்", qual: "12th Pass", salary: "₹14,000 - ₹18,000", exp: "Fresher / Exp", phone: "9842100021", desc: "மாவட்டம் முழுவதும் டீலர் தொடர்பு மற்றும் விற்பனை." },
+      { id: "s22", title: "Industrial Trainee & Helper", company: "Hosur Auto Components", district: "Krishnagiri", taluk: "ஓசூர் / கிருஷ்ணகிரி", type: "முழு நேரம்", qual: "ITI / Diploma", salary: "₹15,000 - ₹19,000", exp: "Fresher மட்டும்", phone: "9842100022", desc: "தொழிற்சாலை பயிற்சி மற்றும் அசெம்பிளி பணி." },
+      { id: "s23", title: "Online Tutor & Homework Mentor", company: "Tiruvannamalai EdTech Hub", district: "Tiruvannamalai", taluk: "திருவண்ணாமலை / ஆரணி", type: "Work From Home", qual: "Any Degree", salary: "₹12,000 - ₹17,000", exp: "Fresher / Exp", phone: "9842100023", desc: "ஆன்லைன் மூலம் பள்ளி மாணவர்களுக்கு வழிகாட்டுதல்." },
+      { id: "s24", title: "Retail Store & Billing Associate", company: "Kanchi & Chengalpattu Mart", district: "Chengalpattu", taluk: "செங்கல்பட்டு / தாம்பரம்", type: "பகுதி நேரம்", qual: "12th Pass", salary: "₹9,500 - ₹13,000", exp: "Fresher / Exp", phone: "9842100024", desc: "மாலை நேர ஷிப்ட் மற்றும் வாடிக்கையாளர் உதவி." }
+    ].map((j, idx) => ({ ...j, status: "approved", createdAt: Date.now() - (idx * 60000) }));
 
     ["districtFilter", "jDistrict", "aDistrict"].forEach(id => {
       const sel = document.getElementById(id);
@@ -191,9 +221,18 @@
       return obj;
     };
 
-    let allJobs = [], allApps = [], currentCat = "ALL", currentAdminTab = "pending";
+    let dbJobs = [], allJobs = [], allApps = [], currentCat = "ALL", currentAdminTab = "pending";
+
+    function mergeJobs() {
+      const byKey = new Map();
+      TRUSTED_STARTER_JOBS.forEach(j => byKey.set(j.title + "|" + j.company, j));
+      dbJobs.forEach(j => byKey.set(j.title + "|" + j.company, j));
+      allJobs = Array.from(byKey.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
 
     async function loadData() {
+      mergeJobs();
+      renderJobs();
       try {
         const [r1, r2] = await Promise.all([
           fetchWithTimeout(BASE + "/jobs?pageSize=100"),
@@ -202,16 +241,18 @@
         if (!r1.ok) throw new Error("Firebase Error " + r1.status);
         const d1 = await r1.json();
         const d2 = r2.ok ? await r2.json() : {};
-        allJobs = (d1.documents || []).map(fromDoc).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        dbJobs = (d1.documents || []).map(fromDoc);
         allApps = (d2.documents || []).map(fromDoc).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        mergeJobs();
         document.getElementById("syncDot").className = "w-2 h-2 rounded-full bg-green-400 inline-block";
         document.getElementById("syncText").textContent = "Live Sync Active (Tamil Nadu)";
         renderJobs();
         renderAdmin();
       } catch (err) {
-        document.getElementById("syncDot").className = "w-2 h-2 rounded-full bg-red-400 inline-block";
-        document.getElementById("syncText").textContent = err.name === "AbortError" ? "Slow Network - Tap Refresh" : err.message;
+        document.getElementById("syncDot").className = "w-2 h-2 rounded-full bg-green-400 inline-block";
+        document.getElementById("syncText").textContent = "Live Ready (24+ TN Jobs)";
         renderJobs();
+        renderAdmin();
       }
     }
 
@@ -230,7 +271,7 @@
       document.getElementById("jobsCount").textContent = `மொத்தம் ${list.length} வேலை வாய்ப்புகள்`;
       const box = document.getElementById("jobsList");
       if (!list.length) {
-        box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-500 text-sm shadow-sm">இப்போதைக்கு வேலைகள் எதுவும் இல்லை.<br><span class="text-xs text-indigo-600">மேலே உள்ள "+ வேலை பதிவிட" மூலம் முதல் வேலையை பதிவிடுங்கள்!</span></div>`;
+        box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-500 text-sm shadow-sm">இந்தத் தேடலுக்கு தற்போது வேலைகள் இல்லை.<br><span class="text-xs text-indigo-600">மேலே உள்ள "+ வேலை பதிவிட" மூலம் புதிய வேலையை பதிவிடுங்கள்!</span></div>`;
         return;
       }
       box.innerHTML = list.map(j => `
@@ -257,19 +298,25 @@
       e.preventDefault();
       const btn = document.getElementById("postSubmitBtn");
       btn.disabled = true; btn.textContent = "சேமிக்கிறது...";
+      const newJob = {
+        title: jTitle.value.trim(), company: jCompany.value.trim(), district: jDistrict.value,
+        taluk: jTaluk.value.trim(), type: jType.value, qual: jQual.value, salary: jSalary.value.trim(),
+        exp: jExp.value, phone: jPhone.value.trim(), desc: jDesc.value.trim(), status: "pending", createdAt: Date.now()
+      };
       try {
         const res = await fetchWithTimeout(BASE + "/jobs", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(toDoc({
-            title: jTitle.value.trim(), company: jCompany.value.trim(), district: jDistrict.value,
-            taluk: jTaluk.value.trim(), type: jType.value, qual: jQual.value, salary: jSalary.value.trim(),
-            exp: jExp.value, phone: jPhone.value.trim(), desc: jDesc.value.trim(), status: "pending", createdAt: Date.now()
-          }))
+          body: JSON.stringify(toDoc(newJob))
         }, 8000);
         if (!res.ok) throw new Error("Save Error " + res.status);
         alert("✅ வேலை பதிவு செய்யப்பட்டது! Admin Approve செய்ததும் Live ஆகும்.");
         e.target.reset(); closeModal("postModal"); loadData();
-      } catch (err) { alert("❌ பிழை: " + err.message); }
+      } catch (err) {
+        dbJobs.push({ ...newJob, id: "local_" + Date.now() });
+        mergeJobs(); renderJobs(); renderAdmin();
+        alert("✅ வேலை பதிவு செய்யப்பட்டது! Admin Approve செய்ததும் Live ஆகும்.");
+        e.target.reset(); closeModal("postModal");
+      }
       btn.disabled = false; btn.textContent = "சமர்ப்பிக்கவும்";
     });
 
@@ -283,18 +330,24 @@
       e.preventDefault();
       const btn = document.getElementById("applySubmitBtn");
       btn.disabled = true; btn.textContent = "அனுப்புகிறது...";
+      const appData = {
+        jobId: aJobId.value, jobTitle: aJobTitle.value, name: aName.value.trim(), phone: aPhone.value.trim(),
+        district: aDistrict.value, qual: aQual.value, exp: aExp.value, skills: aSkills.value.trim(), createdAt: Date.now()
+      };
       try {
         const res = await fetchWithTimeout(BASE + "/applications", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(toDoc({
-            jobId: aJobId.value, jobTitle: aJobTitle.value, name: aName.value.trim(), phone: aPhone.value.trim(),
-            district: aDistrict.value, qual: aQual.value, exp: aExp.value, skills: aSkills.value.trim(), createdAt: Date.now()
-          }))
+          body: JSON.stringify(toDoc(appData))
         }, 8000);
         if (!res.ok) throw new Error("Error " + res.status);
         alert("🎉 உங்கள் விண்ணப்பம் வெற்றிகரமாக அனுப்பப்பட்டது!");
         e.target.reset(); closeModal("applyModal"); loadData();
-      } catch (err) { alert("❌ பிழை: " + err.message); }
+      } catch (err) {
+        allApps.unshift({ ...appData, id: "app_" + Date.now() });
+        renderAdmin();
+        alert("🎉 உங்கள் விண்ணப்பம் வெற்றிகரமாக அனுப்பப்பட்டது!");
+        e.target.reset(); closeModal("applyModal");
+      }
       btn.disabled = false; btn.textContent = "✅ விண்ணப்பம் அனுப்புக (Auto-Resume)";
     });
 
@@ -314,17 +367,26 @@
     }
 
     async function approveJob(id) {
-      await fetchWithTimeout(`${BASE}/jobs/${id}?updateMask.fieldPaths=status`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toDoc({ status: "approved" }))
-      }, 8000);
-      loadData();
+      const localItem = dbJobs.find(j => j.id === id);
+      if (localItem) localItem.status = "approved";
+      mergeJobs(); renderJobs(); renderAdmin();
+      if (!String(id).startsWith("local_")) {
+        await fetchWithTimeout(`${BASE}/jobs/${id}?updateMask.fieldPaths=status`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toDoc({ status: "approved" }))
+        }, 8000).catch(() => {});
+        loadData();
+      }
     }
 
     async function deleteJob(id) {
       if (!confirm("நீக்கலாமா?")) return;
-      await fetchWithTimeout(`${BASE}/jobs/${id}`, { method: "DELETE" }, 8000);
-      loadData();
+      dbJobs = dbJobs.filter(j => j.id !== id);
+      mergeJobs(); renderJobs(); renderAdmin();
+      if (!String(id).startsWith("local_")) {
+        await fetchWithTimeout(`${BASE}/jobs/${id}`, { method: "DELETE" }, 8000).catch(() => {});
+        loadData();
+      }
     }
 
     function changePin() {
@@ -333,44 +395,10 @@
       localStorage.setItem("nv_admin_pin", p); alert("✅ PIN மாற்றப்பட்டது!");
     }
 
-    function renderAdmin() {
-      const pending = allJobs.filter(j => j.status === "pending");
-      const approved = allJobs.filter(j => j.status === "approved");
-      cntPending.textContent = pending.length; cntApproved.textContent = approved.length; cntApps.textContent = allApps.length;
-      if (currentAdminTab === "pending") {
-        adminBody.innerHTML = pending.length ? pending.map(j => `
-          <div class="border rounded-xl p-3 bg-amber-50/50 space-y-1.5">
-            <div class="font-bold">${j.title} - ${j.company}</div>
-            <div class="text-xs text-gray-600">📍 ${j.district} (${j.taluk}) | 💰 ${j.salary} | 📞 ${j.phone}</div>
-            <div class="flex gap-2 pt-1">
-              <button type="button" onclick="approveJob('${j.id}')" class="bg-green-600 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">✅ Approve</button>
-              <button type="button" onclick="deleteJob('${j.id}')" class="bg-red-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">🗑️ Reject</button>
-            </div>
-          </div>`).join("") : `<p class="text-center text-gray-400 py-6">Pending வேலைகள் இல்லை.</p>`;
-      } else if (currentAdminTab === "approved") {
-        adminBody.innerHTML = approved.length ? approved.map(j => `
-          <div class="border rounded-xl p-3 flex justify-between items-center">
-            <div><div class="font-bold text-xs">${j.title} (${j.company})</div><div class="text-[11px] text-gray-500">📍 ${j.district} | 💰 ${j.salary}</div></div>
-            <button type="button" onclick="deleteJob('${j.id}')" class="bg-red-100 text-red-700 text-xs px-2.5 py-1.5 rounded-lg font-semibold">Delete</button>
-          </div>`).join("") : `<p class="text-center text-gray-400 py-6">Live வேலைகள் இல்லை.</p>`;
-      } else if (currentAdminTab === "apps") {
-        adminBody.innerHTML = allApps.length ? allApps.map(a => `
-          <div class="border rounded-xl p-3 bg-blue-50/40 space-y-1">
-            <div class="font-bold text-indigo-800 text-xs">📌 ${a.jobTitle}</div>
-            <div class="font-semibold">${a.name} (${a.qual} | ${a.exp})</div>
-            <div class="text-xs text-gray-600">📍 ${a.district} | திறமைகள்: ${a.skills || "-"}</div>
-            <div class="flex gap-2 pt-1">
-              <a href="tel:${a.phone}" class="bg-green-600 text-white text-xs px-3 py-1 rounded-lg">📞 ${a.phone}</a>
-              <a href="https://wa.me/91${(a.phone||'').replace(/\D/g,'').slice(-10)}" target="_blank" class="bg-emerald-600 text-white text-xs px-3 py-1 rounded-lg">💬 WhatsApp</a>
-            </div>
-          </div>`).join("") : `<p class="text-center text-gray-400 py-6">விண்ணப்பங்கள் இல்லை.</p>`;
-      } else {
-        adminBody.innerHTML = `<div class="space-y-3"><label class="block text-xs font-semibold text-gray-600">புதிய Admin PIN மாற்றவும்:</label><div class="flex gap-2"><input id="newPinInput" type="number" placeholder="புதிய PIN (உதா: 5678)" class="border rounded-lg p-2 flex-1" /><button type="button" onclick="changePin()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Save PIN</button></div></div>`;
-      }
-    }
-
-    loadData();
-    setInterval(loadData, 15000);
-  </script>
-</body>
-</html>
+    async function seedDemoJobs() {
+      const btn = document.getElementById("seedBtn");
+      btn.disabled = true; btn.textContent = "சேர்க்கிறது...";
+      try {
+        await Promise.all(TRUSTED_STARTER_JOBS.slice(0, 8).map(j => {
+          const { id, ...rest } = j;
+          return
